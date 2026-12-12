@@ -322,7 +322,7 @@ Budgets, Gantt dependencies between initiatives, workspaces and sprints, and tim
 - **Initiatives count real work:** open, done and blocked counts are calculated from tasks. The "Work done, outcome not moving" signal (F4) uses these counts. An initiative with no tasks shows "No tasks yet".
 - **Outcome stays separate from output:** tasks never move key result progress. Task completion shows beside the key result as "4 of 9 tasks done".
 - **Help requests:** the one way to ask for help (it replaces F5 dependencies and Follow-up asks). From a task, initiative or key result, a person asks a person or a team. States: Open → Accepted → Done, or Declined (reason required) or Withdrawn (by the asker). A request to a person is answered by that person; a request to a team by any member who is not read-only, and the first accept takes it; the team lead is reminded if it is still open after 3 working days. Accepting a request about a task adds the helper as a collaborator; about an initiative or key result it names them as the helper. The asker marks it Done and can thank the helper. A declined request about a key result sets that key result's risk flag and goes into the next review. Marking a task Blocked asks "Who can unblock this?" and creates the request in the same step.
-- **Help wanted:** the team page's Help wanted tab and box list open requests from and to the team; Home › Company lists the oldest open requests across the organisation. Anyone in the organisation can offer to help, which sends the asker an offer to accept.
+- **Help wanted:** the team page's Help wanted tab and box list open requests from and to the team; Home › Company lists the oldest open requests across the organisation. Anyone in the organisation can offer to help, which sends the asker an offer to accept; a request has one open offer at a time (a later offer replaces it), and accepting makes the offerer the helper. The asker or the asking team's lead can remind an open request; a reminder only notifies, so it has no Undo. On a team's Help wanted, To us means sent to the team, a unit under it or one of its people (Done hidden); From us means about the team's key results, initiatives or tasks (Open, Accepted and Done).
 - **Work together:** anyone with access can join a task as a collaborator and leave it again. Owner and collaborators see it in My work and are told about its comments and status changes. The owner can hand a task over to someone else with a note.
 - **Comments:** every task and initiative has a discussion thread (F18): mentions, replies, reactions, resolve, kudos when done.
 - **Working out loud:** anyone in the owning or a contributing team posts a short initiative update (what moved, what's next, help needed). It shows on the initiative, in the team's What changed and in the weekly digest.
@@ -372,7 +372,7 @@ Sprints, story points, timesheets, custom statuses, task dependencies, sub-tasks
 ##### Data
 
 - `initiative_teams` (in *Data model and rules*): initiative, unit, contact person, what they deliver. The owning team stays `initiatives.unit_id`.
-- A task's doing team is its owner's home unit (`people.home_unit_id`); no new task field.
+- A task's doing team is its owner's home unit (`people.home_unit_id`); no new task field. A team's Work tab shows an initiative as Contributing when the team is a named contributing team or one of its members does a task on it; tasks done and open per contributing team are counted by the task owner's home unit.
 - Writes go through the event log with Undo.
 
 ##### **Collaboration, status, sharing and team planning**
@@ -831,7 +831,7 @@ Notifications in the top bar, with email, Slack and Teams digests. Features: F12
 | Help request received, accepted, declined, offered or done; still open after 3 working days | Receiving team lead / requester | In-app, email | On |
 | Task assigned to me, handed over, joined by someone, commented on, or its status changed | Task owner and collaborators | In-app | On |
 | Task due tomorrow or overdue | Task owner | In-app; in the weekly digest | On |
-| Contributing team added or removed; initiative update posted; initiative status changed | Contributing team's contact; followers of the initiative | In-app; in the weekly digest | On |
+| Contributing team added or removed; initiative update posted; initiative status changed | Initiative owner, owning team's lead and each contributing team's contact (its lead when no contact is set); listed in the owning team's weekly digest | In-app; in the weekly digest | On |
 | Review requested or approved | Approver / owner | In-app, email | On |
 | Comment or mention | Mentioned person, owner | In-app, email | On |
 | Weekly digest (Monday) | Everyone, scoped to my teams and follows | Email | On |
@@ -963,7 +963,7 @@ Several overlapping cycles per team, and fiscal calendars other than the organis
 | Create initiative | Yes | Yes | Own unit | For own KR | — | — |
 | Edit, close or delete initiative; add or remove contributing teams | Yes | Yes | Owning unit | Initiative owner | — | — |
 | Post an initiative update | Yes | Yes | Owning or contributing unit | Initiative owner | In owning or contributing unit | — |
-| Add a task; take a task (assign to me); complete a task | Yes | Yes | Owning or contributing unit | Own KR and its initiatives | In owning or contributing unit; complete if owner or collaborator | — |
+| Add a task; take a task (assign to me); complete a task | Yes | Yes | Owning or contributing unit | Own KR and its initiatives | In owning or contributing unit; change status (To do, Doing, Blocked, Done) if owner, creator or collaborator | — |
 | Join or leave a task as collaborator | Yes | Yes | Yes | Yes | Anyone who can see the task | — |
 | Edit, hand over or delete a task | Yes | Yes | Owning unit of the parent | Own KR and its initiatives | Task owner or creator | — |
 | Ask for help; withdraw or mark done own request; offer help | Yes | Yes | Yes | Yes | Yes | — |
@@ -1194,7 +1194,7 @@ One testable line per criterion, in EARS form. Every task in [tasks.md](tasks.md
 | OKR-AC-71 | AC71 | F20 | WHEN a team page's Overview is opened, THE SYSTEM SHALL ensure that it shows on track, blocked tasks, help wanted and what moved, the team's key results, who is on what including helpers from other teams, and help wanted from and to the team; Team check-in starts the team check-in. |
 | OKR-AC-72 | AC72 | F20 | WHEN a team page's OKRs tab is opened, THE SYSTEM SHALL ensure that it is the Execution list scoped to that team with the Show switch (default Objectives · Key results); shared key results name the other teams. |
 | OKR-AC-73 | AC73 | F20 | WHEN a team page's Work tab is opened, THE SYSTEM SHALL ensure that it lists initiatives the team owns and those it contributes to (marked Contributing, with what it delivers), with their tasks; Show defaults to Initiatives · Tasks and Ours · Contributing · All filters the list. |
-| OKR-AC-74 | AC74 | F20 | WHEN an initiative's owner or the owning team's lead adds a contributing team with a contact and what it delivers, THE SYSTEM SHALL ensure that the initiative shows on that team's Work tab, the contact is notified, and Undo removes the team. |
+| OKR-AC-74 | AC74 | F20 | WHEN an initiative's owner, the owning team's lead, the CEO or an admin adds a contributing team with a contact and what it delivers, THE SYSTEM SHALL ensure that the initiative shows on that team's Work tab, the contact is notified, and Undo removes the team. |
 | OKR-AC-75 | AC75 | F20 | WHEN a member of a contributing team works on an initiative, THE SYSTEM SHALL ensure that they can add, take and complete its tasks and comment, and post updates, but the initiative's status, closing and deleting stay with the owning team. |
 | OKR-AC-76 | AC76 | F20 | WHEN a team page's Members tab is opened, THE SYSTEM SHALL ensure that it lists members with role, key results owned, tasks open and last check-in, and Helping us lists people from other teams on the team's tasks; editing members stays in Settings › Organization › Teams. |
 | OKR-AC-77 | AC77 | F20 | WHEN a member of team B owns a task on team A's initiative, THE SYSTEM SHALL ensure that the task shows on team A's Work tab, on team B's Work tab and in the person's My work. |

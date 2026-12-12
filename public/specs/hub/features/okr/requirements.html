@@ -656,7 +656,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Initiatives count real work:</strong> open, done and blocked counts are calculated from tasks. The "Work done, outcome not moving" signal (F4) uses these counts. An initiative with no tasks shows "No tasks yet".</li>
 <li><strong>Outcome stays separate from output:</strong> tasks never move key result progress. Task completion shows beside the key result as "4 of 9 tasks done".</li>
 <li><strong>Help requests:</strong> the one way to ask for help (it replaces F5 dependencies and Follow-up asks). From a task, initiative or key result, a person asks a person or a team. States: Open → Accepted → Done, or Declined (reason required) or Withdrawn (by the asker). A request to a person is answered by that person; a request to a team by any member who is not read-only, and the first accept takes it; the team lead is reminded if it is still open after 3 working days. Accepting a request about a task adds the helper as a collaborator; about an initiative or key result it names them as the helper. The asker marks it Done and can thank the helper. A declined request about a key result sets that key result's risk flag and goes into the next review. Marking a task Blocked asks "Who can unblock this?" and creates the request in the same step.</li>
-<li><strong>Help wanted:</strong> the team page's Help wanted tab and box list open requests from and to the team; Home › Company lists the oldest open requests across the organisation. Anyone in the organisation can offer to help, which sends the asker an offer to accept.</li>
+<li><strong>Help wanted:</strong> the team page's Help wanted tab and box list open requests from and to the team; Home › Company lists the oldest open requests across the organisation. Anyone in the organisation can offer to help, which sends the asker an offer to accept; a request has one open offer at a time (a later offer replaces it), and accepting makes the offerer the helper. The asker or the asking team's lead can remind an open request; a reminder only notifies, so it has no Undo. On a team's Help wanted, To us means sent to the team, a unit under it or one of its people (Done hidden); From us means about the team's key results, initiatives or tasks (Open, Accepted and Done).</li>
 <li><strong>Work together:</strong> anyone with access can join a task as a collaborator and leave it again. Owner and collaborators see it in My work and are told about its comments and status changes. The owner can hand a task over to someone else with a note.</li>
 <li><strong>Comments:</strong> every task and initiative has a discussion thread (F18): mentions, replies, reactions, resolve, kudos when done.</li>
 <li><strong>Working out loud:</strong> anyone in the owning or a contributing team posts a short initiative update (what moved, what's next, help needed). It shows on the initiative, in the team's What changed and in the weekly digest.</li>
@@ -723,7 +723,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h5 id="data-3">Data</h5>
 <ul>
 <li><code>initiative_teams</code> (in <em>Data model and rules</em>): initiative, unit, contact person, what they deliver. The owning team stays <code>initiatives.unit_id</code>.</li>
-<li>A task's doing team is its owner's home unit (<code>people.home_unit_id</code>); no new task field.</li>
+<li>A task's doing team is its owner's home unit (<code>people.home_unit_id</code>); no new task field. A team's Work tab shows an initiative as Contributing when the team is a named contributing team or one of its members does a task on it; tasks done and open per contributing team are counted by the task owner's home unit.</li>
 <li>Writes go through the event log with Undo.</li>
 </ul>
 <h5 id="collaboration-status-sharing-and-team-planning-5"><strong>Collaboration, status, sharing and team planning</strong></h5>
@@ -1448,7 +1448,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Contributing team added or removed; initiative update posted; initiative status changed</td>
-<td>Contributing team's contact; followers of the initiative</td>
+<td>Initiative owner, owning team's lead and each contributing team's contact (its lead when no contact is set); listed in the owning team's weekly digest</td>
 <td>In-app; in the weekly digest</td>
 <td>On</td>
 </tr>
@@ -1738,7 +1738,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>Yes</td>
 <td>Owning or contributing unit</td>
 <td>Own KR and its initiatives</td>
-<td>In owning or contributing unit; complete if owner or collaborator</td>
+<td>In owning or contributing unit; change status (To do, Doing, Blocked, Done) if owner, creator or collaborator</td>
 <td>—</td>
 </tr>
 <tr>
@@ -2405,7 +2405,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>OKR-AC-74</td>
 <td>AC74</td>
 <td>F20</td>
-<td>WHEN an initiative's owner or the owning team's lead adds a contributing team with a contact and what it delivers, THE SYSTEM SHALL ensure that the initiative shows on that team's Work tab, the contact is notified, and Undo removes the team.</td>
+<td>WHEN an initiative's owner, the owning team's lead, the CEO or an admin adds a contributing team with a contact and what it delivers, THE SYSTEM SHALL ensure that the initiative shows on that team's Work tab, the contact is notified, and Undo removes the team.</td>
 </tr>
 <tr>
 <td>OKR-AC-75</td>

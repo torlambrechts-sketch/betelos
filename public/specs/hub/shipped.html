@@ -1031,6 +1031,80 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>In Columns, the Team chain goes through team objectives, and + Link opens the objective's side window (OKR-AC-99 partial).</li>
 <li>Sticky notes placed on the map canvas: notes are in a panel (OKR-AC-101 partial).</li>
 <li>PLAT-AC-44 conflict: the Map has no summary strip (screens.md), so the strip is now compared between Rows and Cards.</li>
+</ul>
+<h2 id="65-teams-the-team-page-2026-12-12">65. Teams: the team page (2026-12-12)</h2>
+<p>PR #97 rebuilt on main: only its Teams commit was kept. The old 61a commits it carried were replaced by slice 61.
+- <strong>Teams in the rail</strong> (OKR-AC-69): All teams lists every team with lead, members, on track, checked in this week, blocked tasks, help from · to and what it contributes to. Your teams come first, and a row opens the team page.
+- <strong>Team page</strong> (<code>/teams?unit=&amp;lt;id&amp;gt;</code>): tabs Overview · OKRs · Work · Help wanted · Members.
+  - Every tab has the same header: Period picker · team picker (for people in several teams, OKR-AC-70) · Follow · Team check-in (primary).
+  - Home › My team opens your team's page.
+- <strong>Follow</strong> (decided with Tor): following a team follows each of its objectives in the period (<code>follows</code>, through <code>writeWithEvents</code>, one Undo). It shows as Following only when all of them are followed. Objectives added later are not followed automatically.
+- <strong>Overview</strong> (OKR-AC-71): tiles for on track, blocked, help and what moved; the team tree; Who is on what, including helpers from other teams; help to and from the team; health; this week.
+- <strong>Team check-in</strong> (<code>tab=checkin</code>, w-team-checkin, OKR-AC-71): a page replaces the old modal.
+  - It shows one key result at a time: value, previous value, confidence by person, the latest note and "Blocked tasks · n".
+  - The tasks on the key result (its own and its initiatives', blocked first, with their help requests) use the shared <code>TaskList</code>.
+  - The add field turns a decision or next step into a task on the key result, with Undo.
+  - Previous and Next live in the link (<code>step</code>). An agenda in the side panel shows every key result with its state and blocked count. End check-in returns to Overview.
+- <strong>OKRs</strong> (OKR-AC-72): the Execution list scoped to the team, with Show defaulting to Objectives · Key results.
+  - Our key results that are shared name the other teams.
+  - A <strong>Shared with us</strong> box lists other teams' key results shared with this team, with "Our share x of y · owned by …".
+- <strong>Work</strong> (OKR-AC-73, partial), <strong>Members</strong> (OKR-AC-76) and <strong>Help wanted</strong> (OKR-AC-79, partial) are as in PR #97. Help wanted now reads the slice 62 help requests.
+- <strong>Tests:</strong>
+  - Unit tests: <code>teamFollowPlan</code>, <code>tasksOnKr</code> and <code>checkInAgenda</code>.
+  - <code>e2e/teams.spec.ts</code> names each AC and runs axe, with new tests for the header on every tab, Follow with Undo, the check-in walk and Shared with us.
+  - The team check-in spec now uses the page.
+- <strong>Left out:</strong>
+  - Contributing teams (<code>initiative_teams</code>, slice 66).
+  - Offer help, Remind and Withdraw on Help wanted (slice 63).
+  - The Home action-first layout of Overview (slice 68).
+  - Start planning session in a More menu: it stays a button on Overview.
+  - Kanban and Timeline on Work.</p>
+<h2 id="63-team-collaboration-lists-2026-12-12">63. Team collaboration lists (2026-12-12)</h2>
+<ul>
+<li><strong>Help wanted</strong> (team page › Help wanted, w-team-help, OKR-AC-79):</li>
+<li>One box with two groups. To us: Open first (overdue after 3 working days marked), then Accepted with who took it. From us: Open, Accepted and Done.</li>
+<li>Each row shows the request, what it is about (Key result / Initiative / Task · title), from → to and since when. A row opens the key result or initiative side window with its thread.</li>
+<li>Actions per row, by the rules in <code>lib/domain/helpRequests.ts</code>: Accept, Decline (with a reason), <strong>Offer help</strong> (anyone in the organisation who is not asked and not read-only), <strong>Accept offer</strong> (the asker), <strong>Remind</strong> (the asker or the asking team's lead), Mark done, Withdraw. Every write has Undo; Remind only notifies.</li>
+<li>Toolbar: Search · Filter (From us · To us, status, person) · count.</li>
+<li>New column <code>help_requests.offered_by_id</code> (migration 0048).</li>
+<li><strong>Initiative updates</strong> (F19, OKR-AC-66): new table <code>initiative_updates</code> (tracked, through <code>writeWithEvents</code>).</li>
+<li>The initiative side window has an Updates tab (Overview · Tasks · Updates · Discussion): post an update with an optional "Help needed"; the author edits or deletes it (delete asks first; Undo on every write).</li>
+<li>Who may post follows F13 (admin, CEO, lead or member of the owning unit, the initiative owner); contributing units join in slice 66.</li>
+<li>Updates show in the team feed (team page Overview, this week) and in the weekly digest ("Initiative updates: …", with help needed). The owner and the owning lead are notified.</li>
+<li><strong>Follow-up</strong> (w-follow-me, w-follow-all): one box "Tasks and help requests" replaces the old actions-and-asks table.</li>
+<li>For me: My tasks · Help requests to me and my teams · Help requests I sent. All: grouped by team.</li>
+<li>Header: Period picker · Team picker · New task (primary, on a key result or initiative, with Undo). Toolbar: Search · Filter (Show, status, team) · count · Table / Board · Display (group by).</li>
+<li><strong>Company OKRs</strong>: the summary strip shows on every view again, Columns and Map included; the PLAT-AC-44 test compares the strip and title on all five views.</li>
+<li><strong>Tests:</strong> unit tests for the new rules (offer, accept offer, remind, which side of a team, post and edit updates, list order and groups, digest lines); <code>e2e/initiative-updates.spec.ts</code> (OKR-AC-66), Help wanted tests in <code>e2e/teams.spec.ts</code> (OKR-AC-79), a rewritten <code>e2e/follow-up.spec.ts</code>, and the PLAT-AC-44 test.</li>
+<li><strong>Spec readings</strong> are in <code>docs/spec-questions.md</code> (who hears about an update, how offers are stored, who may remind, the Show switch, to us / from us).</li>
+<li><strong>Left out:</strong></li>
+<li>The initiative History tab.</li>
+<li>The team Overview still shows the old help boxes; slice 68 rebuilds Overview.</li>
+<li>Contributing teams in update rights and notifications (slice 66).</li>
+</ul>
+<h2 id="66-teams-contributing-teams-2026-12-12">66. Teams: contributing teams (2026-12-12)</h2>
+<ul>
+<li><strong>Data:</strong> new table <code>initiative_teams</code> (initiative, team, contact, what they deliver; one row per team), tracked through <code>writeWithEvents</code> with Undo (migration 0049). The owning team stays <code>initiatives.unit_id</code>.</li>
+<li><strong>Initiative side window › Overview</strong> (w-side-initiative-teams, OKR-AC-74):</li>
+<li>Owning team (accountable) and owner.</li>
+<li>Contributing teams: team, contact, what they deliver, and their tasks done / open (counted by the task owner's home team).</li>
+<li>Add contributing team (team, contact, what they deliver) and Remove (asks first). Both have Undo. Allowed for the initiative owner and the owning team's lead (and admins and the CEO, per F13).</li>
+<li>A line saying which team pages the initiative shows on.</li>
+<li><strong>Notifications (F12):</strong> the contributing team's contact (or its lead, when no contact is set) hears when the team is added or removed, when an update is posted and when the initiative's status changes.</li>
+<li><strong>Rights (F13, OKR-AC-75, OKR-AC-93)</strong> live in <code>lib/domain/tasks.ts</code> and <code>lib/domain/initiatives.ts</code> and are re-exported from <code>permissions.ts</code>:</li>
+<li>People in the owning or a contributing team, and the initiative owner, add tasks, <strong>Take</strong> a task (assign to me, with Undo) and post updates.</li>
+<li>They complete a task (any status change) when they own it or collaborate on it.</li>
+<li>Edit and delete stay with the task's owner or creator and the owning team's managers. The initiative's status, closing and deleting stay with the owning team.</li>
+<li>Everyone else can join a task and comment. Instead of the add field they see "Only people in … add and take tasks here". The server refuses add, take, status, edit, delete and update posts with a message naming the teams (or, for edit and delete, who can).</li>
+<li><strong>Team page › Work (OKR-AC-73):</strong> a named contributing team sees the initiative marked "Contributing · what we deliver". Ours · Contributing · All (Filter › Whose) works as before. Tasks done by our members on other teams' initiatives still show (OKR-AC-77).</li>
+<li><strong>Demo seed:</strong> Security Operations (contact Samuel O.) and Finance (contact Jonas H.) contribute to "MDR partner offer".</li>
+<li><strong>Tests:</strong></li>
+<li>Unit tests for add, take, complete and edit rights, the team list in refusals, the contributing team checks, task counts per team, and the named relation.</li>
+<li><code>e2e/contributing-teams.spec.ts</code> covers OKR-AC-73, 74, 75, 77 and 93, with axe.</li>
+<li><strong>Left out:</strong></li>
+<li>My work on Home › Me arrives with the Home template in slice 68, so OKR-AC-77 is partial (proven on both Work tabs and in Follow-up › For me).</li>
+<li>Contributing teams' updates do not yet show in the contributing team's own feed (only the owning team's).</li>
+<li>Hand-over with a note (F19) is not part of this slice.</li>
 </ul></div></main><script>
 const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
 document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
