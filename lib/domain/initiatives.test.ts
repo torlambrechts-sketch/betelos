@@ -42,3 +42,24 @@ describe("publishPlan (AC1)", () => {
   it("with no running period the published cycle becomes active", () =>
     expect(publishPlan({ periodId: "q2", approvedIds: ["a"], unpublishedLeft: 1, periods: [{ id: "q1", state: "closing" }, { id: "q2", state: "next" }] })).toEqual({ whole: false, activate: "q2", toClosing: null }));
 });
+
+import { canPostInitiativeUpdate, canEditInitiativeUpdate } from "./initiatives";
+describe("initiative updates (F13, AC66)", () => {
+  const i = { unitId: "sales", ownerId: "own" };
+  const p = { personId: "me", isAdmin: false, leadOf: [] as string[] };
+  it("F13: admin, CEO, owning or contributing lead or member, and the owner may post", () => {
+    expect(canPostInitiativeUpdate({ ...p, isAdmin: true }, i)).toBe(true);
+    expect(canPostInitiativeUpdate({ ...p, ceo: true }, i)).toBe(true);
+    expect(canPostInitiativeUpdate({ ...p, leadOf: ["sales"] }, i)).toBe(true);
+    expect(canPostInitiativeUpdate({ ...p, memberOf: ["sales"] }, i)).toBe(true);
+    expect(canPostInitiativeUpdate({ ...p, memberOf: ["ops"] }, i, ["ops"])).toBe(true);
+    expect(canPostInitiativeUpdate({ ...p, personId: "own" }, i)).toBe(true);
+    expect(canPostInitiativeUpdate({ ...p, memberOf: ["ops"] }, i)).toBe(false);
+    expect(canPostInitiativeUpdate({ ...p, isAdmin: true, viewer: true }, i)).toBe(false);
+  });
+  it("only the author edits or deletes an update", () => {
+    expect(canEditInitiativeUpdate(p, { authorId: "me" })).toBe(true);
+    expect(canEditInitiativeUpdate(p, { authorId: "x" })).toBe(false);
+    expect(canEditInitiativeUpdate({ ...p, commenter: true }, { authorId: "me" })).toBe(false);
+  });
+});

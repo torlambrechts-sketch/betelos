@@ -1,4 +1,4 @@
-import { TeamCheckInStep, TeamCheckInAgenda, TeamFollowButton, NudgeButton, LinkButton, TeamCheckInButton, OverviewPage, ListPage, UnitPicker, ContentBox, EmptyState, AnswerTile, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, PeriodPicker, ClosedNote, HealthPanel, OutlineTree, TeamsList, TeamWork, TeamMembers, WhoIsOnWhat } from "@/components/betelos";
+import { HelpWanted, InitiativeDrawer, TeamCheckInStep, TeamCheckInAgenda, TeamFollowButton, NudgeButton, LinkButton, TeamCheckInButton, OverviewPage, ListPage, UnitPicker, ContentBox, EmptyState, AnswerTile, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, PeriodPicker, ClosedNote, HealthPanel, OutlineTree, TeamsList, TeamWork, TeamMembers, WhoIsOnWhat } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { getPrefs } from "@/lib/db/queries";
@@ -7,6 +7,7 @@ import { healthPanel } from "@/lib/db/health";
 import { outline } from "@/lib/db/strategy";
 import { outlineWork } from "@/lib/db/initiatives";
 import { allTeams, teamPage, teamCheckIn } from "@/lib/db/teams";
+import { teamHelpList } from "@/lib/db/workList";
 import { levelsOf } from "@/lib/domain/tasks";
 import { canEditUnit } from "@/lib/domain/permissions";
 import { fill } from "@/lib/domain/format";
@@ -119,12 +120,15 @@ export default async function Teams({ params, searchParams }: { params: Promise<
   }
 
   if (tab === "help") {
+    // Team page · Help wanted (w-team-help, AC79): to us and from us, with Accept, Decline, Offer help, Remind, Withdraw and Mark done.
+    const h = await teamHelpList(ctx, p.unit.id, sp.period);
     return <ListPage {...shell} actions={head}>
-      <AsksToUs boxKey="teams.help.to" title={t("team.help.to")} asks={d.asks} />
-      <AsksToUs boxKey="teams.help.from" title={t("team.help.from")} asks={p.asksFrom} empty={t("team.help.fromNone")} />
-      <KrDrawer krs={d.krs} />
+      <HelpWanted to={h.to} from={h.from} />
+      <KrDrawer krs={h.krs} />
+      <InitiativeDrawer rows={h.initiatives} threads={h.threads} />
     </ListPage>;
   }
+
 
   return <ListPage {...shell} actions={head}>
     <TeamMembers members={p.members} helpers={p.helpers} manageHref={canEditUnit(ctx.actor, p.unit.id) ? `/${org}/settings/organization?tab=teams` : null} />

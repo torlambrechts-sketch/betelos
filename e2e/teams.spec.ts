@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { sql } from "./db";
 
 // F20 Teams, slice 65: All teams and the team page (Overview, OKRs, Work, Help wanted, Members).
 
@@ -153,15 +154,61 @@ test("OKR-AC-76: team Members lists role, key results, open tasks and last check
   await noSeriousA11y(page);
 });
 
-test("OKR-AC-79: team Help wanted lists open asks to and from the team; the team that is asked can accept or decline (AC79)", async ({ page }) => {
+const toastUndo = (page: Page, text: string | RegExp) => page.locator("[data-toasts] > *", { hasText: text }).last().getByRole("button", { name: "Undo" });
+
+test("OKR-AC-79: Help wanted lists requests to and from the team with who asked, for what and since when; Accept, Decline and Offer help work, and anyone can offer (AC79)", async ({ page }) => {
+  const ask = "Two SOC engineers for German-speaking on-call";
   await page.goto("/northwind/home");
   await be(page, /Samuel O\./);
   await openTeam(page, "Security Operations", "Help wanted");
-  await expect(page.getByRole("heading", { name: "Asked by us" })).toBeVisible();
-  await expect(page.getByText("MDR partner offer we can show HanseNet")).toBeVisible();
-  // Accept, or Mark delivered once another spec has accepted the shared seeded ask.
-  await expect(page.getByRole("button", { name: /^(Accept|Mark delivered)$/ }).first()).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Decline/ }).first()).toBeVisible();
-  await expect(page.getByText("We have not asked other teams for help.")).toBeVisible();
+  const box = page.locator("[data-box='teams.help']");
+  await expect(box.locator("[data-help-group]").first()).toContainText("To us");
+  const row = page.getByRole("row", { name: new RegExp(ask) });
+  await expect(row).toContainText("Kari N. → us");
+  await expect(row).toContainText("Key result · ");
+  await expect(row).toContainText(/\w{3} \d{1,2} \w{3}/);
+  await expect(row.getByRole("button", { name: `Decline: ${ask}` })).toBeVisible();
+  await noSeriousA11y(page);
+  // The asked team accepts; Undo puts it back.
+  await row.getByRole("button", { name: `Accept: ${ask}` }).click();
+  await expect(row).toContainText("Taken by Samuel O.");
+  await toastUndo(page, `Accepted: ${ask}`).click();
+  await expect(row.getByRole("button", { name: `Accept: ${ask}` })).toBeVisible();
+
+  // Someone outside the team offers help; the asker accepts the offer (Undo each).
+  await be(page, /Emma B\./);
+  await expect(row.getByRole("button", { name: `Accept: ${ask}` })).toHaveCount(0);
+  await row.getByRole("button", { name: `Offer help: ${ask}` }).click();
+  await expect(page.getByText(`Offer sent: ${ask}`)).toBeVisible();
+  await expect(row).toContainText("Emma B. offered to help");
+  await be(page, /Kari N\./);
+  await expect(row.getByRole("button", { name: `Remind: ${ask}` })).toBeVisible();
+  await row.getByRole("button", { name: `Accept offer: ${ask}` }).click();
+  await expect(row).toContainText("Taken by Emma B.");
+  await toastUndo(page, `Offer accepted: ${ask}`).click();
+  await expect(row).toContainText("Emma B. offered to help");
+  // Remind tells the team; Withdraw takes the request away (Undo).
+  await row.getByRole("button", { name: `Remind: ${ask}` }).click();
+  await expect(page.getByText(/Reminder sent to \d+/)).toBeVisible();
+  await row.getByRole("button", { name: `Withdraw: ${ask}` }).click();
+  await expect(row).toHaveCount(0);
+  await toastUndo(page, `Request withdrawn: ${ask}`).click();
+  await expect(row).toHaveCount(1);
+  // Emma's offer stays on the seed request; take it back so later specs see the seed.
+  await sql("update help_requests set offered_by_id = null where text = ?", [ask]);
+});
+
+test("OKR-AC-79: From us lists the team's own requests with Remind and Mark done; From us · To us filters (AC79)", async ({ page }) => {
+  await page.goto("/northwind/home");
+  await be(page, /Paul W\./);
+  await openTeam(page, "Northwind Germany GmbH", "Help wanted");
+  const from = page.getByRole("row", { name: /Agree the MDR partner pricing with us/ });
+  await expect(from).toContainText("Samuel O. → Finance");
+  await expect(from).toContainText("overdue");
+  await expect(from.getByRole("button", { name: "Remind: Agree the MDR partner pricing with us" })).toBeVisible();
+  await page.getByRole("button", { name: /^Filter/ }).click();
+  await page.getByRole("combobox", { name: "From us · To us" }).selectOption("to");
+  await page.keyboard.press("Escape");
+  await expect(from).toHaveCount(0);
   await noSeriousA11y(page);
 });

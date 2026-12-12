@@ -1,12 +1,12 @@
 import "server-only";
 // Initiatives (F4): Strategy › Initiatives list and workload, and the "Work" a key result links to.
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
-import { initiatives, krInitiatives, keyResults, objectives, comments } from "@/db/schema";
+import { initiatives, krInitiatives, keyResults, objectives, comments, initiativeUpdates } from "@/db/schema";
 import { canSeeObjective } from "@/lib/domain/visibility";
 import type { Ctx } from "./context";
 import { getUnits, getPeople } from "./queries";
-import { completion, canManageInitiative, workload, capacityOf, capacityTone } from "@/lib/domain/initiatives";
+import { completion, canManageInitiative, canPostInitiativeUpdate, canEditInitiativeUpdate, workload, capacityOf, capacityTone } from "@/lib/domain/initiatives";
 import { threads } from "@/lib/domain/discussion";
 import { canAddTask } from "@/lib/domain/tasks";
 import { allTasks, countsByInitiative, taskRows, type TaskRow } from "./tasks";
@@ -21,7 +21,13 @@ export type InitiativeRow = {
   tasks: TaskRow[]; canAddTask: boolean;
   /** F19: help requests about the initiative itself (requests about a task sit on the task). */
   help: HelpRow[];
+  /** F19 / AC66: updates, newest first, and whether I may post one (F13). */
+  updates: UpdateRow[]; canPostUpdate: boolean;
 };
+
+export type UpdateRow = { id: string; initiativeId: string; author: { name: string; initials: string; color: string } | null; text: string; helpNeeded: string; atLabel: string; at: number; canEdit: boolean };
+
+const dayLabel = (d: Date) => new Date(d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
 export async function initiativeRows(ctx: Ctx, ids?: string[]): Promise<InitiativeRow[]> {
   const [rows, links, units, people, krs, raw] = await Promise.all([
@@ -31,6 +37,7 @@ export async function initiativeRows(ctx: Ctx, ids?: string[]): Promise<Initiati
     db.select({ id: keyResults.id, title: keyResults.title, unitId: keyResults.unitId, objectiveId: keyResults.objectiveId }).from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id))),
     allTasks(ctx),
   ]);
+  const ups = await db.select().from(initiativeUpdates).where(eq(initiativeUpdates.orgId, ctx.org.id)).orderBy(desc(initiativeUpdates.createdAt));
   // AC58: open, done and blocked counts come from the tasks, never typed in.
   const counts = countsByInitiative(raw);
   const mine = raw.filter((x) => x.initiativeId && rows.some((r) => r.id === x.initiativeId));
@@ -50,6 +57,8 @@ export async function initiativeRows(ctx: Ctx, ids?: string[]): Promise<Initiati
     krs: links.filter((l) => l.initiativeId === i.id).map((l) => visible.find((k) => k.id === l.keyResultId)).filter((k) => !!k).map((k) => ({ id: k.id, title: k.title, unitId: k.unitId })),
     canManage: !ctx.actor.viewer && canManageInitiative(ctx.actor, i), canAddTask: canAddTask(ctx.actor),
     tasks: trows.filter((x) => x.initiativeId === i.id), help: help.get(i.id) ?? [],
+    updates: ups.filter((u) => u.initiativeId === i.id).map((u) => ({ id: u.id, initiativeId: u.initiativeId, author: person(u.authorId), text: u.text, helpNeeded: u.helpNeeded, atLabel: dayLabel(u.createdAt), at: +u.createdAt, canEdit: canEditInitiativeUpdate(ctx.actor, u) })),
+    canPostUpdate: canPostInitiativeUpdate(ctx.actor, i),
   };
   });
 }

@@ -8,7 +8,7 @@ import { Field, Select, TextArea, TextInput } from "./Field";
 import { Modal } from "./Modal";
 import { Button } from "./Button";
 import { StatusPill, type PillTone } from "./StatusPill";
-import { askForHelp, acceptHelp, declineHelp, withdrawHelp, finishHelp } from "@/lib/db/helpActions";
+import { askForHelp, acceptHelp, declineHelp, withdrawHelp, finishHelp, offerHelp, acceptOffer, remindHelp } from "@/lib/db/helpActions";
 import type { HelpRow } from "@/lib/db/helpRequests";
 
 const plusDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -87,10 +87,6 @@ export function HelpList({ items }: { items: HelpRow[] }) {
 
 function HelpCard({ h }: { h: HelpRow }) {
   const t = useT();
-  const { slug } = useApp();
-  const { run } = useWrite();
-  const [declining, setDeclining] = useState(false);
-  const [reason, setReason] = useState("");
   const meta = [t("help.fromTo", { from: h.from, to: h.to }), h.dueLabel ? t("follow.due", { date: h.dueLabel }) : "", h.helper && h.status === "accepted" ? t("help.helper", { name: h.helper }) : ""].filter(Boolean).join(" · ");
   return (
     <li className="flex flex-col gap-2 rounded-box border border-line bg-surface p-3" data-help={h.text}>
@@ -100,21 +96,39 @@ function HelpCard({ h }: { h: HelpRow }) {
       </span>
       <span className="text-xs text-fg-muted">{meta}</span>
       {h.status === "declined" && h.declineReason && <span className="text-xs text-danger-fg" data-decline-reason>{t("follow.declined", { reason: h.declineReason })}</span>}
-      {(h.canAccept || h.canDecline || h.canWithdraw || h.canFinish) && (
-        <span className="flex flex-wrap gap-2">
-          {h.canAccept && <Button size="sm" variant="primary" onClick={() => void run(() => acceptHelp(slug, h.id))} aria-label={`${t("follow.accept")}: ${h.text}`}>{t("follow.accept")}</Button>}
-          {h.canDecline && <Button size="sm" variant="ghost" onClick={() => setDeclining(true)} aria-label={`${t("follow.decline")}: ${h.text}`}>{t("follow.decline")}</Button>}
-          {h.canFinish && <Button size="sm" onClick={() => void run(() => finishHelp(slug, h.id))} aria-label={`${t("help.markDone")}: ${h.text}`}>{t("help.markDone")}</Button>}
-          {h.canWithdraw && <Button size="sm" variant="ghost" onClick={() => void run(() => withdrawHelp(slug, h.id))} aria-label={`${t("help.withdraw")}: ${h.text}`}>{t("help.withdraw")}</Button>}
-        </span>
-      )}
-      {declining && <Modal open onOpenChange={setDeclining} title={t("help.declineTitle")}>
-        <form className="flex flex-col gap-4" onSubmit={async (e) => { e.preventDefault(); const r = await run(() => declineHelp(slug, h.id, reason)); if (r.ok) setDeclining(false); }}>
-          <p className="m-0 text-sm text-fg-2">{h.text}</p>
-          <Field label={t("help.declineWhy")}><TextArea value={reason} onChange={(e) => setReason(e.target.value)} required maxLength={500} /></Field>
-          <div className="flex justify-end gap-2"><Button type="button" onClick={() => setDeclining(false)}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t("follow.decline")}</Button></div>
-        </form>
-      </Modal>}
+      <HelpActions h={h} />
     </li>
   );
+}
+
+export type HelpActionable = { id: string; text: string; canAccept: boolean; canDecline: boolean; canWithdraw: boolean; canFinish: boolean; canOffer?: boolean; canAcceptOffer?: boolean; canRemind?: boolean; offeredBy?: string | null };
+
+/** F19 / F20: what I may do with a help request: Accept, Decline (with a reason), Offer help, Accept an offer, Remind, Mark done, Withdraw. Each shows a toast. */
+export function HelpActions({ h, align = "start" }: { h: HelpActionable; align?: "start" | "end" }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const [declining, setDeclining] = useState(false);
+  const [reason, setReason] = useState("");
+  const any = h.canAccept || h.canDecline || h.canWithdraw || h.canFinish || h.canOffer || h.canAcceptOffer || h.canRemind;
+  if (!any) return null;
+  const label = (k: string) => `${t(k)}: ${h.text}`;
+  return <>
+    <span className={`flex flex-wrap gap-2 ${align === "end" ? "justify-end" : ""}`} data-help-actions>
+      {h.canAccept && <Button size="sm" variant="primary" onClick={() => void run(() => acceptHelp(slug, h.id))} aria-label={label("follow.accept")}>{t("follow.accept")}</Button>}
+      {h.canAcceptOffer && <Button size="sm" variant="primary" onClick={() => void run(() => acceptOffer(slug, h.id))} aria-label={label("help.acceptOffer")}>{t("help.acceptOfferFrom", { name: h.offeredBy ?? "" })}</Button>}
+      {h.canDecline && <Button size="sm" variant="ghost" onClick={() => setDeclining(true)} aria-label={label("follow.decline")}>{t("follow.decline")}</Button>}
+      {h.canOffer && <Button size="sm" onClick={() => void run(() => offerHelp(slug, h.id))} aria-label={label("help.offer")}>{t("help.offer")}</Button>}
+      {h.canRemind && <Button size="sm" onClick={() => void run(() => remindHelp(slug, h.id))} aria-label={label("help.remind")}>{t("help.remind")}</Button>}
+      {h.canFinish && <Button size="sm" onClick={() => void run(() => finishHelp(slug, h.id))} aria-label={label("help.markDone")}>{t("help.markDone")}</Button>}
+      {h.canWithdraw && <Button size="sm" variant="ghost" onClick={() => void run(() => withdrawHelp(slug, h.id))} aria-label={label("help.withdraw")}>{t("help.withdraw")}</Button>}
+    </span>
+    {declining && <Modal open onOpenChange={setDeclining} title={t("help.declineTitle")}>
+      <form className="flex flex-col gap-4" onSubmit={async (e) => { e.preventDefault(); const r = await run(() => declineHelp(slug, h.id, reason)); if (r.ok) setDeclining(false); }}>
+        <p className="m-0 text-sm text-fg-2">{h.text}</p>
+        <Field label={t("help.declineWhy")}><TextArea value={reason} onChange={(e) => setReason(e.target.value)} required maxLength={500} /></Field>
+        <div className="flex justify-end gap-2"><Button type="button" onClick={() => setDeclining(false)}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t("follow.decline")}</Button></div>
+      </form>
+    </Modal>}
+  </>;
 }

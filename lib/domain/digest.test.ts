@@ -26,3 +26,12 @@ describe("leadership digest and kudos (F12)", () => {
     expect(kudosLines([{ krTitle: "Hamburg", from: "Emma B." }])).toBe("Hamburg (Emma B.)");
   });
 });
+
+import { updateLines } from "./digest";
+describe("digest initiative updates (AC66)", () => {
+  it("lists each update with any help needed", () => {
+    expect(updateLines([{ title: "Partner portal", text: "Beta live", helpNeeded: "" }, { title: "SOC page", text: "Copy done", helpNeeded: "German review" }]))
+      .toBe("Partner portal: Beta live; SOC page: Copy done (help needed: German review)");
+    expect(updateLines([])).toBe("");
+  });
+});

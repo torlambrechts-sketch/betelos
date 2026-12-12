@@ -43,3 +43,34 @@ describe("help requests (F19, AC10, AC61, AC92)", () => {
     expect(needsLeadReminder({ ...toTeam, remindedAt: new Date() }, "2026-12-07", "2026-12-10")).toBe(false);
   });
 });
+
+import { canOfferHelp, canAcceptOffer, canRemindHelp, helpSide } from "./helpRequests";
+describe("Help wanted (F19, F20, AC79)", () => {
+  it("AC79: anyone not asked and not the asker may offer help on an open request; read-only people may not", () => {
+    expect(canOfferHelp(me, toTeam, [])).toBe(true);
+    expect(canOfferHelp(me, toTeam, ["legal"])).toBe(false);
+    expect(canOfferHelp(me, toMe, [])).toBe(false);
+    expect(canOfferHelp({ ...me, personId: "pw" }, toTeam, [])).toBe(false);
+    expect(canOfferHelp({ ...me, viewer: true }, toTeam, [])).toBe(false);
+    expect(canOfferHelp(me, { ...toTeam, offeredById: "me" }, [])).toBe(false);
+    expect(canOfferHelp(me, { ...toTeam, status: "accepted" }, [])).toBe(false);
+  });
+  it("the asker accepts an open offer", () => {
+    const asker: Actor = { ...me, personId: "pw" };
+    expect(canAcceptOffer(asker, { ...toTeam, offeredById: "x" })).toBe(true);
+    expect(canAcceptOffer(asker, toTeam)).toBe(false);
+    expect(canAcceptOffer(me, { ...toTeam, offeredById: "x" })).toBe(false);
+  });
+  it("the asker or the asking team's lead reminds an open request", () => {
+    expect(canRemindHelp({ ...me, personId: "pw" }, toTeam, null)).toBe(true);
+    expect(canRemindHelp({ ...me, leadOf: ["sales"] }, toTeam, "sales")).toBe(true);
+    expect(canRemindHelp(me, toTeam, "sales")).toBe(false);
+    expect(canRemindHelp({ ...me, personId: "pw" }, { ...toTeam, status: "done" }, null)).toBe(false);
+  });
+  it("splits requests into to us and from us", () => {
+    expect(helpSide({ toUnitId: "legal", toPersonId: null, fromUnitId: "sales" }, ["legal"], [])).toBe("to");
+    expect(helpSide({ toUnitId: null, toPersonId: "ann", fromUnitId: "sales" }, ["legal"], ["ann"])).toBe("to");
+    expect(helpSide({ toUnitId: "legal", toPersonId: null, fromUnitId: "sales" }, ["sales"], [])).toBe("from");
+    expect(helpSide({ toUnitId: "legal", toPersonId: null, fromUnitId: "ops" }, ["sales"], [])).toBe(null);
+  });
+});

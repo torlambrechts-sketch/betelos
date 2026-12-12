@@ -15,7 +15,7 @@ import { sendAskMail } from "./mail";
 import { getMemberships } from "./queries";
 import { krPeriod } from "./periods";
 import { isOpen } from "@/lib/domain/periods";
-import { canAcceptHelp, canDeclineHelp, canWithdrawHelp, canFinishHelp } from "@/lib/domain/helpRequests";
+import { canAcceptHelp, canDeclineHelp, canWithdrawHelp, canFinishHelp, canOfferHelp, canAcceptOffer, canRemindHelp } from "@/lib/domain/helpRequests";
 import { readOnly } from "@/lib/domain/permissions";
 import { canManageInitiative } from "@/lib/domain/initiatives";
 import { canEditKr } from "@/lib/domain/okrEdit";
@@ -167,4 +167,44 @@ export async function finishHelp(slug: string, id: string): Promise<Result> {
     if (x.a.kind === "kr") await sendAskMail(ctx, x.h.id, "done");
   });
   return { ok: true, message: t("follow.toast.done", { text: x.h.text }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** F19 / AC79: anyone in the organisation offers to help; the asker gets an offer to accept. */
+export async function offerHelp(slug: string, id: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const x = await load(ctx, id);
+  if (!x) return { ok: false, message: t("checkin.err.notFound") };
+  if (x.closed) return { ok: false, message: t("period.err.closed") };
+  if (!canOfferHelp(ctx.actor, x.h, await myUnits(ctx))) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const ops = await writeWithEvents.update(ctx, "helpRequests", x.h.id, { offeredById: ctx.me.id }, { section: "help", unitId: x.a.unitId });
+  after(() => notify(ctx.org.id, [x.h.fromPersonId], "ask", { title: t("help.n.offered", { who: ctx.me.name, title: x.a.title }), body: x.h.text, link: x.a.link }, ctx.me.id));
+  return { ok: true, message: t("help.toast.offered", { text: x.h.text }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** F19: the asker accepts an offer; the offerer becomes the helper (accepted by). About a task, the helper joins it. */
+export async function acceptOffer(slug: string, id: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const x = await load(ctx, id);
+  if (!x) return { ok: false, message: t("checkin.err.notFound") };
+  if (x.closed) return { ok: false, message: t("period.err.closed") };
+  if (!canAcceptOffer(ctx.actor, x.h)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const helper = x.h.offeredById!;
+  const ops = await writeWithEvents.update(ctx, "helpRequests", x.h.id, { status: "accepted", acceptedById: helper, offeredById: null }, { section: "help", unitId: x.a.unitId });
+  if (x.a.task && x.a.task.ownerId !== helper) {
+    const [already] = await db.select().from(taskCollaborators).where(and(eq(taskCollaborators.orgId, ctx.org.id), eq(taskCollaborators.taskId, x.a.task.id), eq(taskCollaborators.personId, helper)));
+    if (!already) ops.push(...(await writeWithEvents.insert(ctx, "taskCollaborators", { taskId: x.a.task.id, personId: helper }, { section: "tasks", unitId: x.a.unitId })).undo);
+  }
+  after(() => notify(ctx.org.id, [helper], "ask", { title: t("help.n.offerAccepted", { who: ctx.me.name, title: x.a.title }), body: x.h.text, link: x.a.link }, ctx.me.id));
+  return { ok: true, message: t("help.toast.offerAccepted", { text: x.h.text }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** F20 Help wanted › From us: remind the person or team asked. The reminder is a notification only, so Undo has nothing to take back. */
+export async function remindHelp(slug: string, id: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const x = await load(ctx, id);
+  if (!x) return { ok: false, message: t("checkin.err.notFound") };
+  if (x.closed) return { ok: false, message: t("period.err.closed") };
+  if (!canRemindHelp(ctx.actor, x.h, x.a.unitId)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const to = await notify(ctx.org.id, await recipients(ctx, x.h), "ask", { title: t("help.n.reminded", { who: ctx.me.name, title: x.a.title }), body: x.h.text, link: x.a.link }, ctx.me.id);
+  return { ok: true, message: t("help.toast.reminded", { n: to.length }) };
 }

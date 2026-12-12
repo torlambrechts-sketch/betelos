@@ -2,7 +2,7 @@ import "server-only";
 import { rulesOf } from "@/lib/domain/orgRules";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
-import { orgs, objectives, keyResults, checkIns, units, follows, people, members, comments, roles, userPrefs, savedReports, publishedReviews } from "@/db/schema";
+import { orgs, objectives, keyResults, checkIns, units, follows, people, members, comments, roles, userPrefs, savedReports, publishedReviews, initiatives, initiativeUpdates } from "@/db/schema";
 import { getStrings, ctxForPerson } from "./context";
 import { getPeriods } from "./periods";
 import { notify, emailReminder, TZ_KEY } from "./notify";
@@ -10,7 +10,7 @@ import { dueReminders, missedReminders, isWeekday } from "@/lib/domain/notify";
 import { checkInDayOf, missedDayOf, missedWeekOf, localClock, timeZoneOf, personTimeZone, REMINDER_HOUR } from "@/lib/domain/cycle";
 import { weekOf, type Kr, type CheckIn } from "@/lib/domain/okr";
 import { fill } from "@/lib/domain/format";
-import { digestFor, digestLines, kudosLines, leadershipDigest } from "@/lib/domain/digest";
+import { digestFor, digestLines, kudosLines, updateLines, leadershipDigest } from "@/lib/domain/digest";
 import { reviewReminderDue } from "@/lib/domain/reviews";
 import { reportSummary, toCsv } from "@/lib/domain/reports";
 import { reportOverview, reportCsv } from "./reports";
@@ -86,6 +86,10 @@ export async function runReminders(now = new Date(), forceDay?: number) {
       const since = new Date(now.getTime() - 7 * 86400000);
       const kudos = (await db.select().from(comments).where(and(eq(comments.orgId, org.id), eq(comments.kind, "kudos")))).filter((c) => c.on === "kr" && c.createdAt >= since);
       const name = new Map(ps.map((p) => [p.id, p.name]));
+      // AC66: initiative updates from last week, for the people in the initiative's team.
+      const ups = await db.select({ text: initiativeUpdates.text, helpNeeded: initiativeUpdates.helpNeeded, title: initiatives.title, unitId: initiatives.unitId, at: initiativeUpdates.createdAt })
+        .from(initiativeUpdates).innerJoin(initiatives, eq(initiatives.id, initiativeUpdates.initiativeId)).where(and(eq(initiativeUpdates.orgId, org.id), isNull(initiatives.deletedAt)));
+      const recentUps = ups.filter((u) => u.at >= since);
       for (const p of ps.filter((p) => rules.digest && missedNow.has(p.id))) {
         const followed = objs.filter((o) => fs.some((f) => f.personId === p.id && f.objectiveId === o.id));
         const d = digestFor(p.id, krs, cis, week, followed);
@@ -93,7 +97,8 @@ export async function runReminders(now = new Date(), forceDay?: number) {
         const l = digestLines(d);
         const mine = new Set(mems.filter((m) => m.personId === p.id).map((m) => m.unitId));
         const k = kudosLines(kudos.flatMap((c) => { const kr = krs.find((x) => x.id === c.entityId); return kr && mine.has(kr.unitId) ? [{ krTitle: kr.title, from: name.get(c.authorId ?? "") ?? "" }] : []; }));
-        const body = tr("notify.digestBody", { mine: l.mine, followed: l.followed }) + (k ? ` ${tr("notify.digestKudos", { kudos: k })}` : "");
+        const u = updateLines(recentUps.filter((x) => mine.has(x.unitId)));
+        const body = tr("notify.digestBody", { mine: l.mine, followed: l.followed }) + (k ? ` ${tr("notify.digestKudos", { kudos: k })}` : "") + (u ? ` ${tr("notify.digestUpdates", { updates: u })}` : "");
         const to = await notify(org.id, [p.id], "digest", { title: tr("notify.digest"), body, link: "home?tab=me" });
         sent += to.length + (await emailReminder(org.id, to, t, "digest", { mine: l.mine, followed: l.followed }, "home?tab=me"));
       }

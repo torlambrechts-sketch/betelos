@@ -42,3 +42,20 @@ export const helpOverdue = (r: Pick<HelpRequest, "status" | "toUnitId">, created
 /** AC92: remind the team's lead once, when the request is overdue and nobody was reminded yet. */
 export const needsLeadReminder = (r: Pick<HelpRequest, "status" | "toUnitId"> & { remindedAt: unknown }, createdOn: string, today: string) =>
   !r.remindedAt && helpOverdue(r, createdOn, today);
+
+/** F19 / AC79: anyone in the organisation who is not read-only, not the asker and not already addressed may offer help on an open request. */
+export const canOfferHelp = (a: Actor, r: HelpRequest & { offeredById?: string | null }, myUnitIds: string[]) =>
+  r.status === "open" && !readOnly(a) && r.fromPersonId !== a.personId && !addressedToMe(r, a, myUnitIds) && r.offeredById !== a.personId;
+/** F19: the asker accepts an offer; the offerer becomes the helper. */
+export const canAcceptOffer = (a: Actor, r: HelpRequest & { offeredById?: string | null }) =>
+  r.status === "open" && !!r.offeredById && r.fromPersonId === a.personId;
+/** F20 Help wanted › From us: the asker, or a lead of the asking team, reminds the addressee of an open request. */
+export const canRemindHelp = (a: Actor, r: HelpRequest, fromUnitId: string | null) =>
+  r.status === "open" && !readOnly(a) && (r.fromPersonId === a.personId || (!!fromUnitId && a.leadOf.includes(fromUnitId)));
+
+/** F20 Help wanted: which side of a team a request is on. To us: addressed to the team or one of its people. From us: about the team's work. */
+export function helpSide(r: { toUnitId: string | null; toPersonId: string | null; fromUnitId: string | null }, teamIds: string[], teamPeople: string[]): "to" | "from" | null {
+  if ((r.toUnitId && teamIds.includes(r.toUnitId)) || (r.toPersonId && teamPeople.includes(r.toPersonId))) return "to";
+  if (r.fromUnitId && teamIds.includes(r.fromUnitId)) return "from";
+  return null;
+}

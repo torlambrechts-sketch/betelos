@@ -72,7 +72,7 @@ export { PlanningBoard, PublishApprovedButton, CoverageStrip, KickoffThread } fr
 export { AlignmentMatrix } from "./strategy/Alignment";
 export { Initiatives, InitiativeForm, InitiativeDrawer, INIT_PILL } from "./strategy/Initiatives";
 export { TaskList } from "./TaskList";
-export { FollowUpList } from "./lists/FollowUpList";
+export { HelpWanted, FollowUpWork, NewTaskButton } from "./lists/WorkList";
 export { CompareDates } from "./lists/Compare";
 export { InboxList, NotifySettings, type InboxRow } from "./lists/Inbox";
 export { Logo } from "./Logo";

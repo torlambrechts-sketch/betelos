@@ -63,7 +63,7 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Close: decision, learning, objective score and whether the viewer may grade it now. */
   kind?: ObjectiveKind; decision?: "done" | "carry" | "drop" | null; learning?: string; /** F10 retro per OKR. */ worked?: string; notWorked?: string; score?: number | null; canGrade?: boolean; discussion?: ThreadRow[] };
 export type PillarCard = { id: string; title: string; tone: number; owner: P | null; objectives: { id: string; title: string; krs: KrRow[] }[] };
-export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string; /** A kudos in the feed instead of a check-in. */ kudos?: boolean; /** F18: the status before this check-in, when it changed. */ statusFrom?: CheckinStatus };
+export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string; /** A kudos in the feed instead of a check-in. */ kudos?: boolean; /** F18: the status before this check-in, when it changed. */ statusFrom?: CheckinStatus; /** AC66: an initiative update instead of a check-in (krTitle holds the initiative's title). */ update?: { initiativeId: string; helpNeeded: string } };
 export type MemberLine = { person: P; title: string; owns: number; contributes: number; due: number; lead: boolean };
 export type UnitLine = { id: string; name: string; lead: P | null; people: P[]; members: number; confidence: number | null; tone: Tone; progress: number; krs: number };
 export type WeekPoint = { label: string; value: number | null };
