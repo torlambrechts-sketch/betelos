@@ -15,6 +15,7 @@ import { limitsOf } from "@/lib/domain/limits";
 import { canSuggest, canDecide } from "@/lib/domain/suggestions";
 import type { Ctx } from "./context";
 import { followUpItems } from "./followUpSource";
+import { updateFeed } from "./initiativeUpdates";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { getPeriods } from "./periods";
 import { pickPeriod, evalWeek, isOpen, takesCheckIns, countdown } from "@/lib/domain/periods";
@@ -231,7 +232,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   };
   const under = (unitId: string) => { const ids = new Set(descendantIds(units, unitId)); return krs.filter((k) => ids.has(k.unitId)); };
   /** This week's check-ins and kudos on these key results, newest first. */
-  const feed = (ks: Kr[]): FeedRow[] => {
+  const feedAt = (ks: Kr[]): { at: number; row: FeedRow }[] => {
     const ids = new Set(ks.map((k) => k.id));
     const wk = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
     const checks = ci.filter((c) => c.week === week && ids.has(c.keyResultId)).map((c) => {
@@ -245,9 +246,10 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       const k = krById.get(c.entityId)!;
       return { at: c.createdAt.getTime(), row: { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: wk(c.createdAt), valueText: "", status: "on_track" as const, note: c.body, kudos: true } satisfies FeedRow };
     });
-    return [...checks, ...kudos].sort((x, y) => y.at - x.at).map((x) => x.row);
+    return [...checks, ...kudos].sort((x, y) => y.at - x.at);
   };
-  return { krs, ci: ciLive, ciRaw: ci, objs, people, units, week, t, p, row, objRow, under, feed, unitById, krById, strategy: strategy ?? null, period, asksTo, asksFrom, followUpRows, nextLabel: next?.label ?? null,
+  const feed = (ks: Kr[]): FeedRow[] => feedAt(ks).map((x) => x.row);
+  return { krs, ci: ciLive, ciRaw: ci, objs, people, units, week, t, p, row, objRow, under, feed, feedAt, unitById, krById, strategy: strategy ?? null, period, asksTo, asksFrom, followUpRows, nextLabel: next?.label ?? null,
     /** The period shown, whether it is open, and the picker's choices. */
     per: per ? { id: per.id, label: per.label, state: per.state, open, options: periodOptions(ps, t), countdown: (() => { const c = countdown(per, today); return c ? t(`period.countdown.${c.key}`, { n: c.days }) : null; })() } : null };
 }
@@ -346,6 +348,8 @@ export async function teamHome(ctx: Ctx, teamId?: string, periodId?: string) {
   const lead = d.p(unit.leadId);
   // Key results shown on the tab: the team's own plus the ones they support (for the drawer).
   const asks = d.asksTo([unit.id]);
+  // AC66: the team feed holds this week's check-ins and kudos, and updates on the team's initiatives.
+  const feed = [...d.feedAt(ks), ...(await updateFeed(ctx, descendantIds(d.units, unit.id), week, d.p))].sort((a, b) => b.at - a.at).map((x) => x.row);
   const shown = new Set([...asks.map((a) => a.krId), ...own.map((k) => k.id), ...objs.flatMap((o) => (o.supports ? [o.supports.krId] : [])), ...ks.map((k) => k.id)]);
   return {
     teams: mine, period: periodPick(d),
@@ -354,7 +358,7 @@ export async function teamHome(ctx: Ctx, teamId?: string, periodId?: string) {
     edit: await okrOptions(ctx, d),
     objectives: objs, teamKrIds: ks.map((k) => k.id), completion: weekCompletion(ks, ci, week), members,
     // P4: the lead can nudge the people who still have key results due this week.
-    canNudge: canEditUnit(ctx.actor, unit.id) && nudgeTargets(members.map((m) => ({ id: m.person.id, due: m.due })), ctx.me.id).length > 0, feed: d.feed(ks).slice(0, 8), feedTotal: d.feed(ks).length, krs: d.krs.filter((k) => shown.has(k.id)).map(d.row),
+    canNudge: canEditUnit(ctx.actor, unit.id) && nudgeTargets(members.map((m) => ({ id: m.person.id, due: m.due })), ctx.me.id).length > 0, feed: feed.slice(0, 8), feedTotal: feed.length, krs: d.krs.filter((k) => shown.has(k.id)).map(d.row),
   };
 }
 

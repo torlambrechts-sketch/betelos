@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, helpRequests, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives, krShares, shareCheckIns, savedReports, follows, periodSnapshots, tasks } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, helpRequests, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives, krShares, shareCheckIns, savedReports, follows, periodSnapshots, tasks, initiativeUpdates } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -277,6 +277,11 @@ async function seedInitiatives(orgId: string, person: Record<string, string>, kr
   const [price] = await db.select({ id: tasks.id }).from(tasks).where(and(eq(tasks.orgId, orgId), eq(tasks.title, "MDR price list from Security Operations")));
   const [fin] = await db.select({ id: units.id }).from(units).where(and(eq(units.orgId, orgId), eq(units.name, "Finance")));
   if (price && fin) await db.insert(helpRequests).values({ orgId, taskId: price.id, fromPersonId: person["SO"]!, toUnitId: fin.id, text: "Agree the MDR partner pricing with us", dueOn: day(3), status: "open", createdBy: person["SO"]!, createdAt: new Date(Date.now() - 7 * DAY) });
+  // AC66: initiative updates, one asking for help.
+  await db.insert(initiativeUpdates).values([
+    { orgId, initiativeId: mdr!.id, authorId: person["PW"]!, text: "Ten MSP partners shortlisted; the kick-off deck is in review.", createdBy: person["PW"]!, createdAt: new Date(Date.now() - 3 * DAY) },
+    { orgId, initiativeId: mdr!.id, authorId: person["PW"]!, text: "Two partners want to sign before Christmas; pricing is the open point.", helpNeeded: "Finance to agree the MDR partner pricing", createdBy: person["PW"]!, createdAt: new Date(Date.now() - 2 * 3_600_000) },
+  ]);
   await db.insert(comments).values({ orgId, on: "initiative", entityId: mdr!.id, authorId: person["PW"]!, body: "@Samuel O. can we have the MDR price list by Friday?", createdAt: new Date(Date.now() - 6 * 3_600_000) });
 }
 

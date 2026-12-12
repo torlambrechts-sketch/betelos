@@ -1,23 +1,8 @@
 import "server-only";
 import { followUpItems } from "./followUpSource";
 import type { Ctx } from "./context";
-import { load, periodPick } from "./home";
 import { getMemberships } from "./queries";
 import { whyMine } from "@/lib/domain/followUps";
-
-/** Follow-up page: every action and ask of the current period (`mine`: only the ones on my list), with the key results for the drawer. */
-export async function followUpList(ctx: Ctx, mine: boolean) {
-  const d = await load(ctx);
-  const all = d.followUpRows();
-  const rows = mine ? all.filter((f) => f.why) : all;
-  const ids = new Set(rows.map((f) => f.krId));
-  return {
-    rows, krs: d.krs.filter((k) => ids.has(k.id)).map(d.row),
-    teams: [...new Set(rows.flatMap((f) => [f.fromUnit ?? "", f.toUnit ?? ""]).filter(Boolean))].sort(),
-    kicker: [d.per?.label, mine ? ctx.me.name : ctx.org.name].filter(Boolean).join(" · "),
-    period: periodPick(d),
-  };
-}
 
 /** Rail badge: my overdue follow-ups (all periods; closed periods have none open in practice). */
 export async function overdueForMe(ctx: Ctx) {

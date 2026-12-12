@@ -15,6 +15,7 @@ import { ListBox } from "../templates/ListBox";
 import { DetailDrawer } from "../templates/DetailDrawer";
 import { useItem } from "../drawer/useItem";
 import { Discussion } from "../home/Discussion";
+import { InitiativeUpdates } from "./InitiativeUpdates";
 import { HelpList, AskHelpButton } from "../HelpRequests";
 import type { Column } from "../DataTable";
 import type { ThreadRow } from "../home/types";
@@ -150,7 +151,7 @@ export function InitiativeDrawer({ rows, threads }: { rows: InitiativeRow[]; thr
     <DetailDrawer open={!!r} onClose={onClose} item={r ? {
       kicker: `${t("init.kicker")} · ${r.unitName}`, title: r.title, nav: { prev: step(i - 1), next: step(i + 1) },
       actions: r.canManage ? <><Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button><Button onClick={() => setModal("edit")}>{t("connectors.edit")}</Button></> : undefined,
-      // F19: Overview · Tasks · Discussion (Updates and History come with later slices).
+      // F19: Overview · Tasks · Updates · Discussion (History comes with a later slice).
       tabs: [
         { id: "overview", label: t("init.tab.overview"), content: <div className="flex flex-col gap-6">
           <dl className="m-0 grid grid-cols-2 gap-4 text-sm" data-init-fields>
@@ -170,6 +171,7 @@ export function InitiativeDrawer({ rows, threads }: { rows: InitiativeRow[]; thr
           </section>
         </div> },
         { id: "tasks", label: `${t("init.tab.tasks")} · ${r.tasks.length}`, content: <div className="flex flex-col gap-4"><span className="flex items-center justify-between gap-2"><HelpList items={r.help} /><AskHelpButton about={{ kind: "initiative", id: r.id, title: r.title }} /></span><TaskList parent={{ initiativeId: r.id }} tasks={r.tasks} canAdd={r.canAddTask} /></div> },
+        { id: "updates", label: `${t("initUpdate.tab")} · ${r.updates.length}`, content: <InitiativeUpdates key={`u-${r.id}`} initiativeId={r.id} updates={r.updates} canPost={r.canPostUpdate} /> },
         { id: "discussion", label: t("init.tab.discussion"), content: <Discussion key={`i-${r.id}`} on="initiative" entityId={r.id} threads={threads[r.id] ?? []} /> },
       ],
     } : null} />

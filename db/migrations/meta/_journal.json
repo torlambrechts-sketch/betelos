@@ -337,6 +337,13 @@
       "when": 1797073271214,
       "tag": "0047_help_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "6",
+      "when": 1797094899350,
+      "tag": "0048_help_offers_initiative_updates",
+      "breakpoints": true
     }
   ]
 }

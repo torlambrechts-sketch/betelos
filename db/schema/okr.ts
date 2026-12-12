@@ -308,9 +308,20 @@ export const helpRequests = sqliteTable("help_requests", {
   declineReason: text("decline_reason").notNull().default(""),
   /** AC92: when the receiving team's lead was reminded (once), after 3 working days open. */
   remindedAt: integer("reminded_at", { mode: "timestamp_ms" }),
+  /** F19 Offer help: someone outside the addressee offered to help; the asker may accept the offer. */
+  offeredById: text("offered_by_id").references(() => people.id, { onDelete: "set null" }),
 }, (t) => [index("help_requests_to_unit").on(t.orgId, t.toUnitId), index("help_requests_to_person").on(t.orgId, t.toPersonId),
   check("help_requests_one_to", sql`(${t.toPersonId} IS NULL) <> (${t.toUnitId} IS NULL)`),
   check("help_requests_one_about", sql`((${t.keyResultId} IS NOT NULL) + (${t.initiativeId} IS NOT NULL) + (${t.taskId} IS NOT NULL)) = 1`)]);
+
+/** An initiative update (F19, AC66): a short note by the initiative's people, with any help needed. Edited or deleted by its author; tracked. */
+export const initiativeUpdates = sqliteTable("initiative_updates", {
+  ...base(),
+  initiativeId: text("initiative_id").notNull().references(() => initiatives.id, { onDelete: "cascade" }),
+  authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
+  text: text("text").notNull(),
+  helpNeeded: text("help_needed").notNull().default(""),
+}, (t) => [index("initiative_updates_initiative").on(t.orgId, t.initiativeId)]);
 
 /** Which initiatives serve which key result (many to many), with a weight for the "initiatives" progress source. */
 export const krInitiatives = sqliteTable("kr_initiatives", {

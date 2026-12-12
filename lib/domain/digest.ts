@@ -28,6 +28,9 @@ export const digestLines = (d: Digest) => ({
 });
 
 /** Kudos lines for the digest (F18): "Hamburg partners signed (kudos from Emma B.)", for key results in my teams. */
+/** AC66: last week's initiative updates for the digest: "Title: text (help needed: …)". */
+export const updateLines = (ups: { title: string; text: string; helpNeeded: string }[]) =>
+  ups.map((u) => `${u.title}: ${u.text}${u.helpNeeded ? ` (help needed: ${u.helpNeeded})` : ""}`).join("; ");
 export const kudosLines = (kudos: { krTitle: string; from: string }[]) => (kudos.length ? kudos.map((k) => `${k.krTitle} (${k.from})`).join(", ") : "");
 
 /** Leadership digest (F12, Monday): the whole period's key results by status, this week's check-in rate and the three furthest behind. */

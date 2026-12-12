@@ -40,3 +40,12 @@ export function workload(rows: { ownerId: string | null; status: InitiativeStatu
   }
   return [...by.values()].sort((a, b) => b.hoursLeft - a.hoursLeft);
 }
+
+/** F13 "Post an initiative update": admin, CEO, a lead of the owning or a contributing unit, the initiative owner, a member of the owning or a contributing unit. */
+export const canPostInitiativeUpdate = (a: Actor, i: { unitId: string; ownerId: string | null }, contributingUnitIds: string[] = []) => {
+  if (a.viewer || a.commenter) return false;
+  const units = [i.unitId, ...contributingUnitIds];
+  return a.isAdmin || !!a.ceo || units.some((u) => a.leadOf.includes(u) || (a.memberOf ?? []).includes(u)) || (!!i.ownerId && i.ownerId === a.personId);
+};
+/** design.md initiative_updates: edited or deleted by the author. */
+export const canEditInitiativeUpdate = (a: Actor, u: { authorId: string | null }) => !a.viewer && !a.commenter && !!u.authorId && u.authorId === a.personId;

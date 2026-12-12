@@ -205,15 +205,17 @@ test("PLAT-AC-43, PLAT-AC-44, PLAT-AC-45: page anatomy v16: same edges and heigh
   await expect(page.locator("[data-summary-strip]")).toBeVisible();
   await expect(page.locator("[data-box='strategy.company'] > header").getByRole("button", { name: /Collapse|Expand/ })).toHaveCount(0);
   await noSeriousA11y(page);
-  // AC44: switching views keeps the header, strip and toolbar; the map's tools are in the box header.
-  // (Since F22 the Map view has no summary strip, per screens.md, so the strip is compared Rows → Cards.)
-  await expect(page.locator("[data-view-switch]").getByRole("tab", { name: "Rows" })).toHaveAttribute("aria-selected", "true");
+  // AC44: switching views keeps the header, strip and toolbar in place on all five views; the map's tools are in the box header.
+  await page.locator("[data-view-switch]").getByRole("tab", { name: "Overview" }).click();
+  await expect(page).not.toHaveURL(/view=rows/);
   const strip = await page.locator("[data-summary-strip]").boundingBox();
-  await page.locator("[data-view-switch]").getByRole("tab", { name: "Cards" }).click();
-  await expect(page).toHaveURL(/view=cards/);
-  expect(await page.locator("[data-summary-strip]").boundingBox()).toEqual(strip);
-  await page.locator("[data-view-switch]").getByRole("tab", { name: "Map" }).click();
-  await expect(page).toHaveURL(/view=map/);
+  const h1 = await page.locator("main h1").boundingBox();
+  for (const v of ["Rows", "Cards", "Columns", "Map"]) {
+    await page.locator("[data-view-switch]").getByRole("tab", { name: v }).click();
+    await expect(page).toHaveURL(new RegExp(`view=${v.toLowerCase()}`));
+    expect(await page.locator("[data-summary-strip]").boundingBox(), v).toEqual(strip);
+    expect(await page.locator("main h1").boundingBox(), v).toEqual(h1);
+  }
   await expect(page.locator("[data-box-tools]").getByRole("button", { name: "Pointer" })).toBeVisible();
   await page.locator("[data-view-switch]").getByRole("tab", { name: "Rows" }).click();
   await expect(page).not.toHaveURL(/view=map/);

@@ -106,7 +106,19 @@ export function KrLine({ kr }: { kr: KrRow }) {
 /** A check-in in a feed: "Emma B. checked in Partner pipeline · Fri", the value with its status, and the note. Opens the key result. */
 export function FeedItem({ item }: { item: FeedRow }) {
   const t = useT();
+  const { slug } = useApp();
   const props = useItemProps()(`kr:${item.krId}`);
+  // AC66: an initiative update links to the initiative's side window.
+  if (item.update) return (
+    <Link prefetch={false} href={href(slug, `strategy?tab=initiatives&open=init:${item.update.initiativeId}`, null)} className="flex gap-3 border-b border-line-subtle py-3 text-inherit no-underline outline-none last:border-0 hover:bg-page" data-feed={item.id} data-feed-update>
+      {item.author && <PersonAvatar initials={item.author.initials} color={item.author.color} size={32} />}
+      <div className="min-w-0 flex-1 text-sm">
+        <div className="text-fg-2"><b className="text-fg">{item.author?.name}</b> {t("feed.updatePosted")} <b className="text-fg">{item.krTitle}</b> · {item.atLabel}</div>
+        <p className="m-0 mt-1 text-fg-2">{item.note}</p>
+        {item.update.helpNeeded && <p className="m-0 mt-1 font-semibold text-fg">{t("initUpdate.helpNeeded", { text: item.update.helpNeeded })}</p>}
+      </div>
+    </Link>
+  );
   return (
     <div {...props} role="button" className="flex gap-3 border-b border-line-subtle py-3 outline-none last:border-0 hover:bg-page" data-feed={item.id}>
       {item.author && <PersonAvatar initials={item.author.initials} color={item.author.color} size={32} />}

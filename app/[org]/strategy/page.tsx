@@ -63,13 +63,12 @@ export default async function Strategy({ params, searchParams }: { params: Promi
     const switcher = <PageViewSwitch value={view} fallback="overview" prefKey="view:strategy.company" drop={["start", "path", "mapview", "depth", "colour", "layers"]}
       options={(["overview", "rows", "cards", "columns", "map"] as const).map((v) => ({ value: v, label: t(`company.view.${v}`) }))} />;
     const pillarOf = Object.fromEntries(c.groups.flatMap((g, i) => g.objectives.map((x) => [x.id, { key: g.id, label: g.title, order: i }])));
-    // Columns and Map need the height: no summary strip there (F22 screens).
-    const strip = view !== "columns" && view !== "map";
+    // PLAT-AC-44 (spec v29): the summary strip stays on every view, Columns and Map included.
     return (
       <ListPage kicker={c.kicker} title={info.tab?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}
         actions={<><PeriodPicker period={c.period} /><LinkButton href={`/${org}/reports?tab=review`}>{t("overview.startReview")}</LinkButton><NewObjectiveButton options={c.edit} /></>}
         countdown={c.period?.countdown}
-        summary={strip && c.objectives.length ? { label: t("overview.company"), items: [
+        summary={c.objectives.length ? { label: t("overview.company"), items: [
             { value: `${o.progress}%`, label: t("overview.progress"), sub: o.expected != null ? t("overview.expected", { n: o.expected }) : undefined, tone: o.expected == null ? undefined : o.progress >= o.expected ? "ok" : o.progress >= o.expected - 15 ? "risk" : "off" },
             { value: `${o.health.on} · ${o.health.risk} · ${o.health.off}`, label: t("overview.split"), sub: t("overview.splitSub", { n: o.health.none }) },
             { value: o.confidence ?? "—", label: t("overview.confidence"), sub: o.confidenceChange != null ? t("overview.change", { n: `${o.confidenceChange > 0 ? "+" : ""}${o.confidenceChange}` }) : undefined, tone: o.confidenceChange != null && o.confidenceChange < 0 ? "risk" : undefined },
