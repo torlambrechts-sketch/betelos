@@ -1,4 +1,5 @@
 "use client";
+import { Sparkline } from "../overview/Charts";
 import { KrSource } from "../forms/Connections";
 import { KrWork } from "./Work";
 import { KrShares } from "./Shares";
@@ -73,6 +74,7 @@ export function AnswerTile({ tile }: { tile: Tile }) {
     <>
       <span className="text-xs font-bold uppercase tracking-caps text-fg-muted">{tile.question}</span>
       <span className="text-lg font-bold leading-tight text-fg">{tile.answer}</span>
+      {tile.spark && <TileSpark values={tile.spark} />}
       <span className="flex-1 text-sm text-fg-2">{tile.detail}</span>
       {tile.action && <span className="flex items-center gap-1 text-sm font-semibold text-accent">{tile.action}<Icon name="arrow-right" size={14} /></span>}
     </>
@@ -82,6 +84,17 @@ export function AnswerTile({ tile }: { tile: Tile }) {
   if (tile.href) return <Link prefetch={false} data-tile={tile.id} href={href(slug, tile.href.split("#")[0] ?? "", null) + (tile.href.includes("#") ? `#${tile.href.split("#")[1]}` : "")} className={cls} style={edge}>{body}</Link>;
   if (tile.openKr) return <div data-tile={tile.id} role="button" {...props} className={cls} style={{ ...props.style, ...edge }}>{body}</div>;
   return <div data-tile={tile.id} className={cls} style={edge}>{body}</div>;
+}
+
+/** AC83: the 8-week confidence sparkline with the latest value (the line is decorative; the value is read out). */
+function TileSpark({ values }: { values: (number | null)[] }) {
+  const t = useT();
+  const last = [...values].reverse().find((v) => v != null) ?? null;
+  return <span className="flex items-center gap-2" data-tile-spark>
+    <Sparkline values={values} width={120} height={28} />
+    <span className="text-sm font-bold text-fg" data-spark-latest>{last === null ? "—" : last > 0 ? `+${last}` : last}</span>
+    <span className="text-xs text-fg-muted">{t("home.a.sparkLabel")}</span>
+  </span>;
 }
 
 /** A key result on one line: status, title, value over its progress bar, owner and contributors, and this week's check-in. */
@@ -162,19 +175,21 @@ export function TeamHeader({ unit, people }: { unit: { name: string; people: num
 }
 
 /** Units on one line each: lead, name, a few members, confidence (coloured) and progress. */
-export function UnitLines({ units }: { units: UnitLine[] }) {
+export function UnitLines({ units, link = false }: { units: UnitLine[]; /** F21 (AC87): each line opens the team's page. */ link?: boolean }) {
   const t = useT();
+  const { slug } = useApp();
   if (!units.length) return <EmptyState title={t("home.noTeams")} />;
   return (
     <ul className="m-0 flex list-none flex-col p-0" aria-label={t("home.teams")}>
       {units.map((u) => (
         <li key={u.id} className="flex items-center gap-3 border-b border-line-subtle py-3 last:border-0" data-unit-line={u.id}>
           {u.lead ? <PersonAvatar initials={u.lead.initials} color={u.lead.color} size={28} /> : <span className="h-7 w-7" />}
-          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg">{u.name}</span>
-          <Avatars people={u.people} size={20} />
+          {link ? <Link prefetch={false} href={href(slug, `teams?tab=overview&unit=${u.id}`, null)} className="min-w-0 flex-1 truncate rounded-control text-sm font-semibold text-fg outline-none hover:text-accent hover:underline" data-team-link={u.name}>{u.name}</Link>
+            : <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg">{u.name}</span>}
+          {!link && <Avatars people={u.people} size={20} />}
           <span className="w-12 text-right text-sm font-bold" style={{ color: `var(--st-${u.tone}-tx)` }} title={t("okr.col.confidence")}>{signed(u.confidence)}</span>
-          <ProgressBar value={u.progress} status={STATUS_OF[u.tone] ?? "completed"} width={96} label={t("okr.progressOf", { n: u.progress })} />
-          <span className="w-12 text-right text-xs text-fg-2">{u.progress}%</span>
+          <ProgressBar value={u.progress} status={STATUS_OF[u.tone] ?? "completed"} width={link ? 64 : 96} label={t("okr.progressOf", { n: u.progress })} />
+          {!link && <span className="w-12 text-right text-xs text-fg-2">{u.progress}%</span>}
         </li>
       ))}
     </ul>

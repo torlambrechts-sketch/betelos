@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gte, inArray, lte, ne, or, sql } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, lte, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { events, checkIns, comments, keyResults, objectives, pillars, changeRequests } from "@/db/schema";
 import type { Ctx } from "./context";
@@ -188,4 +188,28 @@ export async function cycleHistory(ctx: Ctx, limit = 50): Promise<TimelineRow[]>
     if (e.kind === "added") return { ...base, title: t("cycleHistory.periodAdded", { label: periodLabel(e) }), detail: "" };
     return { ...base, title: t("cycleHistory.periodChanged", { label: periodLabel(e), field: setting(`period.${e.field ?? ""}`) }), detail: `${show(e.field, e.before)} → ${show(e.field, e.after)}` };
   });
+}
+
+/**
+ * F21 What changed (AC85): history log events on these key results, initiatives and tasks, check-ins and comments on the key results, after `since` (ms), newest first.
+ * Each row names its subject. `limit` cuts the list (Home shows 5; Strategy › History shows all).
+ */
+export async function changesSince(ctx: Ctx, ids: { krs: string[]; initiatives: string[]; tasks: string[] }, since: number, limit?: number): Promise<TimelineRow[]> {
+  const org = ctx.org.id;
+  const after = new Date(since);
+  const none = [""];
+  const krIds = ids.krs.length ? ids.krs : none;
+  const [evs, cis, cms, r] = await Promise.all([
+    db.select().from(events).where(and(eq(events.orgId, org), gt(events.createdAt, after), or(
+      and(eq(events.entityType, "key_result"), inArray(events.entityId, krIds)),
+      and(eq(events.entityType, "initiative"), inArray(events.entityId, ids.initiatives.length ? ids.initiatives : none)),
+      and(eq(events.entityType, "task"), inArray(events.entityId, ids.tasks.length ? ids.tasks : none)),
+    ))),
+    db.select().from(checkIns).where(and(eq(checkIns.orgId, org), inArray(checkIns.keyResultId, krIds), gt(checkIns.createdAt, after))),
+    db.select().from(comments).where(and(eq(comments.orgId, org), eq(comments.on, "kr"), inArray(comments.entityId, krIds), gt(comments.createdAt, after))),
+    rowsOf(ctx),
+  ]);
+  const rows = [...evs.map((e) => r.change(e, true)).filter((x): x is TimelineRow => !!x), ...cis.map((c) => r.checkIn(c, true)), ...cms.map((c) => r.comment(c, true))]
+    .sort((a, b) => b.at - a.at);
+  return limit ? rows.slice(0, limit) : rows;
 }

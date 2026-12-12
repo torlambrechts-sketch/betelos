@@ -53,6 +53,7 @@ const PILL = { on: "on_track", risk: "at_risk", off: "off_track", done: "complet
 const bar = (s: KrRow["status"]) => s ?? "not_started";
 
 type Pillars = Record<string, { key: string; label: string; order: number }>;
+export type OutlineField = Field;
 type Field = "progress" | "status" | "confidence" | "people" | "last" | "follow" | "help" | "team" | "tags";
 const FIELDS: Field[] = ["progress", "status", "confidence", "people", "last", "follow"];
 type SortBy = "status" | "progress" | "due" | "owner";
@@ -63,7 +64,7 @@ type SortBy = "status" | "progress" | "due" | "owner";
  * Groups (strategic priority, team, owner, status) are collapsible sections in the box (AC40). Selecting key results shows the
  * selection bar with Bulk edit over the toolbar; Esc clears it (AC42). Export lives in the page header's ⋯ menu.
  */
-export function OutlineTree({ objectives, krs, boxKey = "execution.outline", title, linkable = false, view = "table", switcher, pillars = {}, group: startGroup = "none", groups = OUTLINE_GROUPS, options, levels: shownLevels, work, display: startDisplay, columnsView, showPage, krNote = {} }: {
+export function OutlineTree({ objectives, krs, boxKey = "execution.outline", title, linkable = false, view = "table", switcher, pillars = {}, group: startGroup = "none", groups = OUTLINE_GROUPS, options, levels: shownLevels, work, display: startDisplay, columnsView, showPage, krNote = {}, fields }: {
   objectives: ObjectiveRow[]; krs: KrRow[]; boxKey?: string; title?: string; linkable?: boolean;
   view?: "table" | "cards" | "timeline" | "columns"; switcher?: React.ReactNode; pillars?: Pillars; group?: OutlineGroup; groups?: readonly OutlineGroup[];
   /** Form choices: with them, the Columns view adds objectives and key results ("+" rows) and links with ⌥ L. */ options?: OkrOptions;
@@ -75,6 +76,8 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
   columnsView?: Omit<React.ComponentProps<typeof CompanyColumns>, "objectives" | "levels">;
   /** Which page default the Show switch resets to (lib/domain/tasks PAGE_LEVELS), and notes after key result titles (shared with other teams, AC72). */
   showPage?: string; krNote?: Record<string, string>;
+  /** F21 (AC84): fixed columns in this order (Home: owner, status, progress, last check-in); no Fields choice. */
+  fields?: Field[];
 }) {
   const t = useT();
   const { slug, people = [], prefs } = useApp();
@@ -195,7 +198,7 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
       : r.kind === "obj"
       ? <span className="flex flex-col gap-1 py-1">
           <span className="flex items-center gap-2"><Chip kind="obj" label={t("home.objective")} /><b className="text-fg">{r.obj.title}</b></span>
-          <span className="flex items-center gap-2 whitespace-nowrap text-xs text-fg-muted">{r.obj.supportedBy !== undefined
+          <span className="flex flex-wrap items-center gap-x-2 text-xs text-fg-muted">{r.obj.supportedBy !== undefined
             ? <span data-supported-by={r.obj.supportedBy}>{t(r.obj.supportedBy === 0 ? "company.supportedBy0" : r.obj.supportedBy === 1 ? "company.supportedBy1" : "company.supportedBy", { n: r.obj.supportedBy })}</span>
             : <><span>{r.obj.unitName}</span>{r.obj.supports && <><span aria-hidden>·</span><Supports obj={r.obj} /></>}</>}
             {holdsOf(r.key) && <><span aria-hidden>·</span><span data-holds>{holdsOf(r.key)}</span></>}</span>
@@ -245,7 +248,9 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
     { key: "team", header: t("company.col.team"), cell: (r) => <span className="text-sm text-fg-2">{r.kind === "obj" ? r.obj.unitName : r.kind === "kr" ? r.kr.unitName : r.kind === "init" ? r.init.unitName : ""}</span> },
     { key: "tags", header: t("company.col.tags"), cell: (r) => r.kind === "obj" && r.obj.tags?.length ? <span className="text-xs text-fg-muted">{r.obj.tags.join(", ")}</span> : null },
   ];
-  const columns = allColumns.filter((c) => c.key === "name" || (fieldList.includes(c.key as Field) && !hidden.has(c.key as Field)));
+  const columns = fields
+    ? [allColumns[0]!, ...fields.map((f) => allColumns.find((c) => c.key === f)!).map((c) => (c.key === "people" ? { ...c, header: t("outline.col.owner") } : c))]
+    : allColumns.filter((c) => c.key === "name" || (fieldList.includes(c.key as Field) && !hidden.has(c.key as Field)));
   // A task row opens its parent's side window (initiative or key result).
   const openOf = (r: Row) => r.kind === "group" ? null : r.kind === "obj" ? `obj:${r.obj.id}` : r.kind === "kr" ? `kr:${r.kr.id}` : r.kind === "init" ? `init:${r.init.id}`
     : r.task.initiativeId ? `init:${r.task.initiativeId}` : `kr:${r.task.keyResultId}`;
@@ -291,7 +296,7 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
       {view === "cards" && <DisplaySection label={t("display.sort")}>
         <Select width="md" aria-label={t("cards.sort")} value={sortBy} onChange={(v) => setSortBy(v as SortBy)} options={(["status", "progress", "due", "owner"] as const).map((k) => ({ value: k, label: t(`cards.sort.${k}`) }))} />
       </DisplaySection>}
-      {view === "table" && <DisplaySection label={t("display.fields")}>
+      {view === "table" && !fields && <DisplaySection label={t("display.fields")}>
         {FIELDS.map((f) => <label key={f} className="flex items-center gap-2 text-sm text-fg"><input type="checkbox" checked={!hidden.has(f)} onChange={() => toggleField(f)} className="h-4 w-4 accent-(--color-accent)" />{t(f === "follow" ? "follow.column" : `outline.col.${f}`)}</label>)}
       </DisplaySection>}
       {(view === "timeline" || view === "columns") && <span className="text-sm text-fg-muted">{t("display.none")}</span>}
