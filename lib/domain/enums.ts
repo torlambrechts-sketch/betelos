@@ -68,3 +68,9 @@ export type ChangeState = (typeof CHANGE_STATES)[number];
 /** F13 access requests. */
 export const ACCESS_STATES = ["pending", "granted", "denied"] as const;
 export type AccessState = (typeof ACCESS_STATES)[number];
+
+/** F23: the four levels a template (and the New menu) works at; a template's status (F17) and where it comes from. */
+export const TEMPLATE_LEVELS = ["objective", "kr", "initiative", "task"] as const;
+export type TemplateLevel = (typeof TEMPLATE_LEVELS)[number];
+export const TEMPLATE_STATUSES = ["draft", "published", "retired"] as const;
+export const TEMPLATE_SOURCES = ["company", "altely", "person"] as const;

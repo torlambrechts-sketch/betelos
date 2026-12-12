@@ -3,13 +3,14 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { users, orgs, roles, people, units, members, sessions } from "@/db/schema";
+import { users, orgs, roles, people, units, members, sessions, templates, templateItems } from "@/db/schema";
 import { getStrings } from "./context";
 import { startSession, endSession, userOrgs } from "./auth";
 import { hashPassword, verifyPassword, safeNext, slugify } from "@/lib/auth/password";
 import { findToken, markTokenUsed, rateLimited, recordAttempt, clientIp } from "./tokens";
 import { sendVerifyEmail, sendResetEmail } from "./mail";
 import { DEFAULT_ROLES } from "@/db/seed/product";
+import { altelyRows } from "@/lib/domain/templates";
 
 export type AuthState = { error?: string; values?: Record<string, string>; done?: boolean };
 
@@ -39,6 +40,10 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const [me] = await db.insert(people).values({ orgId: o!.id, userId: user!.id, name, initials, email, title: "", color: "var(--accent)", roleId: roleRows.find((r) => r.isAdmin)!.id, status: "active", lastActiveAt: new Date() }).returning();
   const [root] = await db.insert(units).values({ orgId: o!.id, name: org, type: "group", leadId: me!.id, headcount: 1 }).returning();
   await db.insert(members).values({ orgId: o!.id, personId: me!.id, unitId: root!.id, role: "admin", isPrimary: true });
+  // F17: every organisation starts with Altely's template library.
+  const lib = altelyRows(o!.id);
+  await db.insert(templates).values(lib.templates);
+  await db.insert(templateItems).values(lib.items);
   await sendVerifyEmail(user!);
   await startSession(user!.id);
   redirect(`/${slug}/home`);

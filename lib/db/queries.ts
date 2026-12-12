@@ -1,11 +1,9 @@
 import "server-only";
 import { cache } from "react";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { db } from "@/db/client";
-import { units, people, members, roles, orgs, orgTemplates, objectives, keyResults } from "@/db/schema";
-import type { OkrTemplate } from "@/lib/domain/templates";
-import { templateUsage } from "@/lib/domain/grading";
+import { units, people, members, roles, orgs } from "@/db/schema";
 import type { Ctx } from "./context";
 
 const lead = alias(people, "lead");
@@ -71,16 +69,3 @@ export async function getPrefs(ctx: Ctx): Promise<Record<string, unknown>> {
   return Object.fromEntries(rows.map((r) => [r.key, r.value]));
 }
 
-/** The organisation's own templates as library entries (F17): published ones for everyone, drafts for their owner and admins. */
-export async function orgTemplatesFor(ctx: Ctx): Promise<OkrTemplate[]> {
-  const rows = await db.select().from(orgTemplates).where(eq(orgTemplates.orgId, ctx.org.id));
-  return rows.filter((r) => r.published || r.ownerId === ctx.me.id || ctx.actor.isAdmin)
-    .map((r) => ({ id: `org:${r.id}`, title: r.title, fn: "ours" as const, priority: null, krs: r.krs, initiatives: [], published: r.published, canPublish: ctx.actor.isAdmin }));
-}
-
-/** F17: times used and the average final score per library template. */
-export async function templateUsageFor(ctx: Ctx) {
-  const objs = await db.select({ id: objectives.id, templateId: objectives.templateId, decision: objectives.decision }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), isNotNull(objectives.templateId), isNull(objectives.deletedAt)));
-  const krs = objs.length ? await db.select({ objectiveId: keyResults.objectiveId, score: keyResults.score }).from(keyResults).where(and(isNull(keyResults.deletedAt), inArray(keyResults.objectiveId, objs.map((o) => o.id)))) : [];
-  return templateUsage(objs, krs);
-}

@@ -82,7 +82,6 @@ export { CloseList, ScoreChip } from "./strategy/Close";
 export { RetroList, AccuracyBox } from "./strategy/Retro";
 export { TrashList } from "./lists/Trash";
 export { HealthPanel } from "./home/Health";
-export { OkrLibrary } from "./lists/Library";
 export { PlanningSession } from "./strategy/Session";
 export { Integrations } from "./forms/Integrations";
 export { Connections, KrSource } from "./forms/Connections";

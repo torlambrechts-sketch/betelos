@@ -9,7 +9,8 @@ import { weekOf, addWeeks } from "../../lib/domain/okr";
 
 const DAY = 86_400_000;
 
-/** Rebuild the demo organisation (Northwind Group): roles, people, units, OKRs and 8 weeks of check-ins ending this week. Deletes the old demo first. */
+/** Rebuild the demo organisation (Northwind Group): roles, people, units, OKRs and 8 weeks of check-ins ending this week. Deletes the old demo first. */import { seedTemplates } from "./demo-templates";
+
 export async function seedDemo() {
   await db.delete(orgs).where(eq(orgs.slug, DEMO_ORG.slug));
   const [org] = await db.insert(orgs).values({ ...DEMO_ORG, isDemo: true }).returning();
@@ -101,6 +102,7 @@ export async function seedDemo() {
     await db.insert(healthCheckIns).values(vals.map((x) => ({ orgId, metricId: row!.id, week: x.week, value: x.v, authorId: personIds[m.owner]! })));
   }
   await seedCycle(orgId, periodIds.closed, periodIds.current, periodIds.next, periodIds.currentStart);
+  await seedTemplates(orgId, personIds, dachObj ? { objectiveId: dachObj.id } : undefined);
   console.log("demo org", DEMO_ORG.slug, orgId);
 }
 

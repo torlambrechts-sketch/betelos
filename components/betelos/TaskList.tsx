@@ -1,4 +1,5 @@
 "use client";
+import { SaveAsTemplateButton } from "./create/SaveAsTemplate";
 // Tasks (F19, w-side-initiative-tasks): quick add, tasks grouped Blocked · Doing · To do · Done, tick to complete,
 // change status (Blocked asks who can unblock it and sends a help request, AC60), help requests and a discussion per task (AC61, AC64), delete with a confirm. Used in the initiative side window and the key result Work tab.
 import { useEffect, useState } from "react";
@@ -95,6 +96,7 @@ function Row({ x, onStatus, onDelete, onError }: { x: TaskRow } & RowEvents) {
         <span className="flex flex-wrap items-center gap-2">
           <AskHelpButton about={{ kind: "task", id: x.id, title: x.title }} canBlock={x.canStatus} />
           <Button size="sm" variant="ghost" aria-expanded={talk} onClick={() => setTalk(!talk)} aria-label={`${t("task.discussion", { n: x.threads.length })}: ${x.title}`}>{t("task.discussion", { n: x.threads.length })}</Button>
+          <SaveAsTemplateButton level="task" id={x.id} size="sm" label={`${t("tpl.saveAs")}: ${x.title}`} />
         </span>
         {talk && <Discussion key={`t-${x.id}`} on="task" entityId={x.id} threads={x.threads} title={false} />}
       </div>

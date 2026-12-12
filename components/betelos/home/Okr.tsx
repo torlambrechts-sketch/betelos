@@ -1,4 +1,5 @@
 "use client";
+import { SaveAsTemplateButton } from "../create/SaveAsTemplate";
 import { Sparkline } from "../overview/Charts";
 import { KrSource } from "../forms/Connections";
 import { KrWork } from "./Work";
@@ -270,6 +271,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
       more: <>
         {kr.canSuggest && <SuggestButton on="kr" id={kr.id} title={kr.title} target={kr.targetText} />}
         {changeAsTarget && kr.canEdit && <KrEditActions kr={kr} part="edit" />}
+        <SaveAsTemplateButton level="kr" id={kr.id} />
         <KrEditActions kr={kr} part="delete" />
       </>,
       tabs: [

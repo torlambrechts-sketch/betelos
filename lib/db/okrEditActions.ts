@@ -21,9 +21,9 @@ import { canApproveChange, needsApproval, guardedChanges } from "@/lib/domain/ch
 import { limitsOf, overHardCap, tagsNotAllowed } from "@/lib/domain/limits";
 import { privateError, canRestore, inTrash } from "@/lib/domain/visibility";
 import { VISIBILITIES } from "@/lib/domain/enums";
-import { TEMPLATES, templateKrs } from "@/lib/domain/templates";
+import { templateKrs } from "@/lib/domain/templates";
 import { DraftKr } from "@/lib/domain/drafts";
-import { getUnits, orgTemplatesFor } from "./queries";
+import { getUnits } from "./queries";
 import { dueError, periodEnd } from "@/lib/domain/timeline";
 import { mergeText } from "@/lib/domain/merge";
 
@@ -67,7 +67,7 @@ async function ownerError(ctx: Ctx, ownerId: string | null, unitId: string): Pro
 }
 
 /** A new objective in a unit. Admins and the unit's leads. */
-export async function createObjective(slug: string, input: z.input<typeof ObjectiveInput>, templateId?: string | null, drafted?: z.input<typeof DraftKr>[]): Promise<Result & { id?: string }> {
+export async function createObjective(slug: string, input: z.input<typeof ObjectiveInput>, drafted?: z.input<typeof DraftKr>[]): Promise<Result & { id?: string }> {
   let ctx = await getCtx(slug); const t = tr(ctx);
   const v = ObjectiveInput.safeParse(input);
   if (!v.success) return { ok: false, message: t("okrEdit.err.title") };
@@ -87,20 +87,18 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   }
   const [m] = await db.select({ n: max(objectives.sort) }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.unitId, v.data.unitId)));
   const state = periodId ? (await getPeriods(ctx.org.id)).find((p) => p.id === periodId)?.state : null;
-  // Started from a template (F17): its key results come along, owned by the objective's owner, start at the suggested baseline.
-  const tpl = !templateId ? undefined : templateId.startsWith("org:") ? (await orgTemplatesFor(ctx)).find((x) => x.id === templateId) : TEMPLATES.find((x) => x.id === templateId);
-  // F14: an accepted AI draft is logged with source "ai".
-  if (!tpl && drafted?.length) ctx = { ...ctx, source: "ai" };
-  const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, alsoSupports: [...new Set(v.data.alsoSupports)].filter((x) => x !== v.data.supportsKrId), privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1, templateId: tpl?.id ?? null }, { section: "okrs", unitId: v.data.unitId });
+  // F14: an accepted AI draft is logged with source "ai". (Templates are used through the New menu, F23: lib/db/createActions.)
+  if (drafted?.length) ctx = { ...ctx, source: "ai" };
+  const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, alsoSupports: [...new Set(v.data.alsoSupports)].filter((x) => x !== v.data.supportsKrId), privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: v.data.unitId });
   // Or from an accepted draft (F8): the drafted key results, baselines left at their suggested start.
   const dk = z.array(DraftKr).max(4).safeParse(drafted ?? []);
-  const extra = tpl ? templateKrs(tpl) : dk.success ? templateKrs({ krs: dk.data }) : [];
+  const extra = dk.success ? templateKrs({ krs: dk.data }) : [];
   const ops = [...r.undo];
   for (const k of extra) {
     const kr = await writeWithEvents.insert(ctx, "keyResults", { ...k, objectiveId: r.id, unitId: v.data.unitId, ownerId: v.data.ownerId }, { section: "okrs", unitId: v.data.unitId });
     ops.unshift(...kr.undo);
   }
-  return { ok: true, id: r.id, message: t(tpl ? "library.toast.created" : extra.length ? "drafts.toast.created" : "okrEdit.toast.objAdded", { title: v.data.title, n: extra.length }), undo: signUndo({ kind: "ops", ops }) };
+  return { ok: true, id: r.id, message: t(extra.length ? "drafts.toast.created" : "okrEdit.toast.objAdded", { title: v.data.title, n: extra.length }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 /** Change an objective's title, owner, what it supports and its pillar (not its unit). `base` is what the form started from (AC20). */

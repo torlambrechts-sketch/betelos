@@ -13,6 +13,7 @@ import { PersonAvatar } from "../PersonAvatar";
 import { ProgressBar } from "../ProgressBar";
 import { ListBox } from "../templates/ListBox";
 import { DetailDrawer } from "../templates/DetailDrawer";
+import { SaveAsTemplateButton } from "../create/SaveAsTemplate";
 import { useItem } from "../drawer/useItem";
 import { Discussion } from "../home/Discussion";
 import { InitiativeUpdates } from "./InitiativeUpdates";
@@ -152,6 +153,7 @@ export function InitiativeDrawer({ rows, threads }: { rows: InitiativeRow[]; thr
     <DetailDrawer open={!!r} onClose={onClose} item={r ? {
       kicker: `${t("init.kicker")} · ${r.unitName}`, title: r.title, nav: { prev: step(i - 1), next: step(i + 1) },
       actions: r.canManage ? <><Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button><Button onClick={() => setModal("edit")}>{t("connectors.edit")}</Button></> : undefined,
+      more: <SaveAsTemplateButton level="initiative" id={r.id} />,
       // F19: Overview · Tasks · Updates · Discussion (History comes with a later slice).
       tabs: [
         { id: "overview", label: t("init.tab.overview"), content: <div className="flex flex-col gap-6">

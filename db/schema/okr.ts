@@ -2,7 +2,7 @@ import { sqliteTable, text, real, integer, index, uniqueIndex, check, type AnySQ
 import { sql } from "drizzle-orm";
 import { base, units, people } from "./app";
 import { pillars, periods } from "./strategy";
-import { CHECKIN_STATUSES, KR_FORMATS, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES, CHANGE_STATES, CHANGE_KINDS, VISIBILITIES, CADENCES, ACCESS_STATES } from "../../lib/domain/enums";
+import { CHECKIN_STATUSES, KR_FORMATS, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES, CHANGE_STATES, CHANGE_KINDS, VISIBILITIES, CADENCES, ACCESS_STATES, TEMPLATE_LEVELS, TEMPLATE_STATUSES, TEMPLATE_SOURCES } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
 export const objectives = sqliteTable("objectives", {
@@ -23,7 +23,7 @@ export const objectives = sqliteTable("objectives", {
   /** Retrospective per OKR (F10): what worked and what did not (the learning is above). */
   retroWorked: text("retro_worked").notNull().default(""),
   retroNotWorked: text("retro_not_worked").notNull().default(""),
-  /** The library template it was started from (F17: times used and average score). */
+  /** The template it was created from (F17, F23: times used and average score). */
   templateId: text("template_id"),
   kind: text("kind", { enum: OBJECTIVE_KINDS }).notNull().default("committed"),
   /** Why it matters and what done looks like (AC20: concurrent edits are merged). */
@@ -70,6 +70,8 @@ export const keyResults = sqliteTable("key_results", {
   /** Due date (YYYY-MM-DD) inside the period; null = the period's end. Cadence: how often it is checked in. */
   dueOn: text("due_on"),
   cadence: text("cadence", { enum: CADENCES }).notNull().default("weekly"),
+  /** F23: the template it was created from. */
+  templateId: text("template_id"),
   /** 1–3: its share in the objective's progress. */
   weight: integer("weight").notNull().default(1),
   /** Close: an adjusted score (0.0–1.0) and why; null = the calculated score counts. */
@@ -263,6 +265,8 @@ export const initiatives = sqliteTable("initiatives", {
   spentHours: real("spent_hours").notNull().default(0),
   milestone: text("milestone").notNull().default(""),
   milestoneDate: text("milestone_date"),
+  /** F23: the template it was created from. */
+  templateId: text("template_id"),
   /** Trash (design rule 5): set when deleted; restorable for 30 days, then purged by the daily job. */
   deletedAt: integer("deleted_at", { mode: "timestamp_ms" }),
 }, (t) => [index("initiatives_unit").on(t.orgId, t.unitId)]);
@@ -278,6 +282,8 @@ export const tasks = sqliteTable("tasks", {
   status: text("status", { enum: ["todo", "doing", "blocked", "done"] }).notNull().default("todo"),
   blockedReason: text("blocked_reason").notNull().default(""),
   sort: integer("sort").notNull().default(0),
+  /** F23: the template it was created from. */
+  templateId: text("template_id"),
 }, (t) => [index("tasks_initiative").on(t.orgId, t.initiativeId), index("tasks_kr").on(t.orgId, t.keyResultId),
   // AC57: exactly one parent, an initiative or a key result; the database refuses anything else.
   check("tasks_one_parent", sql`(${t.initiativeId} IS NULL) <> (${t.keyResultId} IS NULL)`)]);
@@ -395,14 +401,52 @@ export const annotations = sqliteTable("annotations", {
   label: text("label").notNull(),
 });
 
-/** The organisation's own OKR templates (F17), saved from an objective; drafts until an admin publishes them. */
-export const orgTemplates = sqliteTable("org_templates", {
+/** A template (F17, F23) at one of four levels: an objective with its tree, a key result with its initiatives, an initiative with
+ *  its tasks, or a task. Fill-in fields are written as [name] in titles and descriptions. Altely's library is copied into every org
+ *  (source "altely"); company templates are published by admins; a person's own drafts are theirs. Tracked. */
+export const templates = sqliteTable("templates", {
   ...base(),
+  level: text("level", { enum: TEMPLATE_LEVELS }).notNull().default("objective"),
+  name: text("name").notNull(),
+  /** Function (sales, product, …) and priority type (F17 filters). */
+  fn: text("fn").notNull().default(""),
+  priority: text("priority").notNull().default(""),
+  description: text("description").notNull().default(""),
+  fields: text("fields", { mode: "json" }).$type<{ name: string; label: string; default?: string; required?: boolean }[]>().notNull().default([]),
+  status: text("status", { enum: TEMPLATE_STATUSES }).notNull().default("draft"),
+  source: text("source", { enum: TEMPLATE_SOURCES }).notNull().default("company"),
   ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  coAuthorIds: text("co_author_ids", { mode: "json" }).$type<string[]>().notNull().default([]),
+  /** Save as template (F23): the object it was made from. */
+  createdFromType: text("created_from_type"),
+  createdFromId: text("created_from_id"),
+}, (t) => [index("templates_org_level").on(t.orgId, t.level)]);
+
+/** The tree a template creates (F23). The root item has no parent; titles and descriptions may hold [field] placeholders. */
+export const templateItems = sqliteTable("template_items", {
+  ...base(),
+  templateId: text("template_id").notNull().references(() => templates.id, { onDelete: "cascade" }),
+  parentId: text("parent_id").references((): AnySQLiteColumn => templateItems.id, { onDelete: "cascade" }),
+  level: text("level", { enum: TEMPLATE_LEVELS }).notNull(),
+  sort: integer("sort").notNull().default(0),
   title: text("title").notNull(),
-  krs: text("krs", { mode: "json" }).$type<{ title: string; format: (typeof KR_FORMATS)[number]; target: number; start?: number; direction?: (typeof KR_DIRECTIONS)[number] }[]>().notNull().default([]),
-  published: integer("published", { mode: "boolean" }).notNull().default(false),
-});
+  description: text("description").notNull().default(""),
+  /** Key results: metric type, direction, unit and a suggested target (baselines stay blank). */
+  format: text("format", { enum: KR_FORMATS }),
+  direction: text("direction", { enum: KR_DIRECTIONS }),
+  unit: text("unit").notNull().default(""),
+  target: real("target"),
+}, (t) => [index("template_items_template").on(t.templateId)]);
+
+/** One use of a template (F23): times used, average final score and Recent templates in the New menu. Undo removes it with the items. */
+export const templateUses = sqliteTable("template_uses", {
+  ...base(),
+  templateId: text("template_id").notNull().references(() => templates.id, { onDelete: "cascade" }),
+  personId: text("person_id").references(() => people.id, { onDelete: "set null" }),
+  objectType: text("object_type", { enum: TEMPLATE_LEVELS }).notNull(),
+  objectId: text("object_id").notNull(),
+  values: text("values", { mode: "json" }).$type<Record<string, string>>().notNull().default({}),
+}, (t) => [index("template_uses_template").on(t.templateId), index("template_uses_person").on(t.orgId, t.personId)]);
 
 /** A published mid-cycle review (F10, AC24): the summary as it was published; board viewers see these, not the live draft. */
 export const publishedReviews = sqliteTable("published_reviews", {

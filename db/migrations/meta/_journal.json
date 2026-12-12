@@ -358,6 +358,20 @@
       "when": 1797098643333,
       "tag": "0050_home_visits",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "6",
+      "when": 1797109817385,
+      "tag": "0051_templates",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "6",
+      "when": 1797109863012,
+      "tag": "0052_drop_org_templates",
+      "breakpoints": true
     }
   ]
 }

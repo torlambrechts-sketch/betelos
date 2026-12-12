@@ -29,6 +29,7 @@ export { canManageInitiative, canPostInitiativeUpdate, canEditInitiativeUpdate, 
 export { canWriteRetro } from "./retro";
 export { canCarry } from "./carryOver";
 export { canCheckInShare } from "./shares";
+export { canEditTemplate, canPublishTemplate } from "./templates";
 export { canPublishReview, canSeeLiveReview, canSeeReview, canRunReviewTimer } from "./reviews";
 export { canGrade } from "./grading";
 export { canSeeCloseReadiness } from "./cycleOverview";

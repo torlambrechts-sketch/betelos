@@ -1,7 +1,6 @@
 "use client";
-import { saveAsTemplate } from "@/lib/db/templateActions";
+import { SaveAsTemplateButton } from "../create/SaveAsTemplate";
 import { FollowButton } from "../reports/Follow";
-import { TEMPLATES, type OkrTemplate } from "@/lib/domain/templates";
 import { SuggestButton, SuggestionList } from "./Suggestions";
 import { useCallback, useEffect, useId, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -45,16 +44,14 @@ function useCounts() {
 }
 
 /** Create or edit an objective: team (create only), title, owner, the key result it supports, and a pillar for company objectives. */
-export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId, templateId: startTemplate, templates: ours = [], goal: startGoal, pillarId: startPillar }: { open: boolean; /** Link to this strategic priority (a company objective). */ pillarId?: string; /** Draft from this goal when the form opens (Ask Altely, F8). */ goal?: string; onOpenChange: (o: boolean) => void; options: OkrOptions; obj?: ObjectiveRow; defaultUnitId?: string; /** Start from this library template (F17). */ templateId?: string; /** The organisation's own templates. */ templates?: OkrTemplate[] }) {
+export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId, goal: startGoal, pillarId: startPillar }: { open: boolean; /** Link to this strategic priority (a company objective). */ pillarId?: string; /** Draft from this goal when the form opens (Ask Altely, F8). */ goal?: string; onOpenChange: (o: boolean) => void; options: OkrOptions; obj?: ObjectiveRow; defaultUnitId?: string }) {
   const t = useT();
   const { slug, people = [] } = useApp();
   const { run } = useWrite();
   const { open: openItem } = useItem();
   const firstUnit = (startPillar ? options.units.find((u) => u.value === options.rootUnitId)?.value : undefined) ?? options.units.find((u) => u.value === defaultUnitId)?.value ?? options.units[0]?.value ?? "";
   const [unitId, setUnitId] = useState(obj?.unitId ?? firstUnit);
-  const [templateId, setTemplateId] = useState(startTemplate ?? "");
-  const tpl = [...ours, ...TEMPLATES].find((x) => x.id === templateId);
-  const [title, setTitle] = useState(obj?.title ?? tpl?.title ?? "");
+  const [title, setTitle] = useState(obj?.title ?? "");
   const [ownerId, setOwnerId] = useState(obj?.ownerId ?? "");
   const [supportsKrId, setSupports] = useState(obj?.supportsKrId ?? "");
   const [pillarId, setPillar] = useState(obj?.pillarId ?? (startPillar && options.pillars.some((p) => p.value === startPillar) ? startPillar : ""));
@@ -76,7 +73,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
     const r = await draftObjective(slug, unitId, g);
     setDrafting(false);
     if (!r.ok) { setError(r.message); return; }
-    setDraft({ ...r.draft, source: r.source }); setTitle(r.draft.objective); setTemplateId("");
+    setDraft({ ...r.draft, source: r.source }); setTitle(r.draft.objective);
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (startGoal && startGoal.trim().length >= 3) void makeDraft(startGoal); }, []);
@@ -86,7 +83,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
     e.preventDefault();
     if (!title.trim()) { setError(t("okrEdit.err.title")); return; }
     const input = { unitId, title, ownerId: ownerId || null, supportsKrId: supportsKrId || null, pillarId: isCompany ? pillarId || null : null, kind, visibility, privateReason, coOwnerIds: coOwners.filter((x) => x !== ownerId), tags: tags.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 6), alsoSupports: also.filter((x) => x !== supportsKrId) };
-    const r = obj ? await run(() => updateObjective(slug, obj.id, input, base)) : await run(() => createObjective(slug, { ...input, periodId: options.periodId ?? null }, templateId || null, templateId ? undefined : draft?.krs));
+    const r = obj ? await run(() => updateObjective(slug, obj.id, input, base)) : await run(() => createObjective(slug, { ...input, periodId: options.periodId ?? null }, draft?.krs));
     if (!r.ok) { setError(r.message); return; }
     onOpenChange(false);
     if (!obj && "id" in r && typeof r.id === "string") openItem(`obj:${r.id}`);
@@ -97,12 +94,9 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
       footerStart={error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
       actions={<><Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button><Button type="submit" form={formId} variant="primary">{t(obj ? "common.save" : "form.createObjective")}</Button></>}>
       <form id={formId} onSubmit={save} className="flex flex-col gap-4" data-objective-form>
-        {!obj && <Field label={t("library.start")}><Select value={templateId} placeholder={t("library.none")} onChange={(v) => { setTemplateId(v); const x = TEMPLATES.find((y) => y.id === v); if (x) setTitle(x.title); }}
-          options={TEMPLATES.map((x) => ({ value: x.id, label: `${x.title} · ${t(`library.fn.${x.fn}`)}` }))} /></Field>}
-        {!obj && tpl && <p className="m-0 text-sm text-fg-2" data-template-krs>{t("library.willAdd", { krs: tpl.krs.map((k) => k.title).join(", ") })}</p>}
-        {!obj && !tpl && <Field label={t("drafts.goal")}><div className="flex gap-2"><TextInput maxLength={300} aria-label={t("drafts.goal")} placeholder={t("drafts.goalHint")} value={goal} onChange={(e) => setGoal(e.target.value)} data-draft-goal />
+        {!obj && <Field label={t("drafts.goal")}><div className="flex gap-2"><TextInput maxLength={300} aria-label={t("drafts.goal")} placeholder={t("drafts.goalHint")} value={goal} onChange={(e) => setGoal(e.target.value)} data-draft-goal />
           <Button type="button" onClick={() => makeDraft()} disabled={drafting || goal.trim().length < 3}>{t(drafting ? "drafts.drafting" : "drafts.draft")}</Button></div></Field>}
-        {!obj && !tpl && draft && <div className="flex flex-col gap-1 rounded-control bg-soft p-3 text-sm" data-drafted={draft.source}>
+        {!obj && draft && <div className="flex flex-col gap-1 rounded-control bg-soft p-3 text-sm" data-drafted={draft.source}>
           <strong>{t(draft.source === "ai" ? "drafts.markAi" : "drafts.markRules")}</strong>
           <ul className="m-0 pl-4">{draft.krs.map((k, i) => <li key={i}>{k.title} ({t("drafts.target", { n: k.target })})</li>)}</ul>
           <Button type="button" variant="ghost" size="sm" onClick={() => setDraft(null)}>{t("drafts.discard")}</Button></div>}
@@ -125,7 +119,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
         <Field label={t("visibility.label")}><Select value={visibility} onChange={(v) => { setVisibility(v as "public" | "unit" | "private"); setError(null); }} options={[{ value: "public", label: t("visibility.public") }, { value: "unit", label: t("visibility.unit") }, { value: "private", label: t("visibility.private") }]} /></Field>
         {visibility === "private" && <Field label={t("visibility.reason")}><TextInput maxLength={300} value={privateReason} onChange={(e) => { setPrivateReason(e.target.value); setError(null); }} /></Field>}
         {isCompany && options.pillars.length > 0 && <Field label={t("strategy.pillar")}><Select value={pillarId} onChange={setPillar} placeholder={t("common.none")} options={options.pillars} /></Field>}
-        <QualityBox {...objectiveChecks({ title, top: isCompany, supports: supportsKrId || null, krs: obj ? obj.krIds.length : (tpl?.krs.length ?? draft?.krs.length ?? 0) })} />
+        <QualityBox {...objectiveChecks({ title, top: isCompany, supports: supportsKrId || null, krs: obj ? obj.krIds.length : (draft?.krs.length ?? 0) })} />
       </form>
     </Modal>
   );
@@ -379,7 +373,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         {obj.canEdit && <Button onClick={() => setModal("edit")}>{t("okrEdit.edit")}</Button>}
         {obj.canEdit && <Button variant="ghost" onClick={() => setModal("handover")}>{t("handover.action")}</Button>}
         {obj.canEdit && obj.carryTo && <Button onClick={() => setModal("carry")}>{t("carry.action", { label: obj.carryTo })}</Button>}
-        {obj.canEdit && obj.krIds.length > 0 && <Button variant="ghost" onClick={() => run(() => saveAsTemplate(slug, obj.id))}>{t("library.saveAs")}</Button>}
+        <SaveAsTemplateButton level="objective" id={obj.id} />
         {obj.canEdit && <Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button>}
       </>,
     } : null} />
