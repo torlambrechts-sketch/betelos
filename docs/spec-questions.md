@@ -2,6 +2,8 @@
 
 Where the spec was unclear or contradicted itself, we built the reading closest to the spec and the layout files and logged it here. Each entry quotes the lines, says what we built, and names the slice.
 
+> **Resolved in spec v30 (12 Dec 2026):** Tor confirmed every answer below as built (slice 63 questions 1–5, slice 66 questions 1–5). The spec now says the same; nothing needs changing in the code.
+
 ## Slice 63
 
 1. **Who hears about an initiative update.**

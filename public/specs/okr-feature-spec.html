@@ -85,7 +85,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <article class="doc">
 <h1>Altely OKR feature specification</h1>
 
-<p>Version 29 · 12 December 2026 · Tor</p>
+<p>Version 30 · 12 December 2026 · Tor</p>
 <p>Web version: <a href="https://altely.com/specs/okr-feature-spec.html">altely.com/specs/okr-feature-spec.html</a></p>
 <section class="part" id="sec-changelog"><h2 id="changelog">Changelog</h2>
 <p>Newest first. Each change to this document gets a line here; references point to the section changed and the commit of the web version.</p>
@@ -99,6 +99,12 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>30</td>
+<td>12 Dec 2026</td>
+<td>Answers to the ten spec questions from slices 63 and 66 (docs/spec-questions.md), all as built: who hears about initiative updates and contributing teams (owner, owning team's lead, contributing team contacts or their lead; no initiative followers); one open offer per help request; who may remind; To us and From us on Help wanted; Follow-up Show offers Tasks and help requests or Help requests only; task status changes follow the Complete rule; the Work tab counts named contributing teams and doers' teams; AC74 names the CEO and admins as in F13</td>
+<td>F12, F13, F19, F20; AC74; Show switch table; w-follow-me, w-follow-all; spec questions 63.1–63.5, 66.1–66.5</td>
+</tr>
 <tr>
 <td>29</td>
 <td>12 Dec 2026</td>
@@ -1281,7 +1287,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <tr>
 <td>Follow-up (For me, All)</td>
 <td>Tasks</td>
-<td>Asks are always listed beside them</td>
+<td>Default Tasks and help requests; the other choice is Help requests only</td>
 </tr>
 <tr>
 <td>Teams › team page › OKRs</td>
@@ -2201,7 +2207,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Search · Filter · Show (default Tasks; help requests are always listed beside them) · count · view switch Table / Kanban · Display (group by)</td>
+<td>Search · Filter · Show (Tasks and help requests, default; or Help requests only) · count · view switch Table / Kanban · Display (group by)</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -2243,7 +2249,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Search · Filter · Show (default Tasks; help requests are always listed beside them) · count · view switch Table / Kanban · Display (group by)</td>
+<td>Search · Filter · Show (Tasks and help requests, default; or Help requests only) · count · view switch Table / Kanban · Display (group by)</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -5335,7 +5341,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Initiatives count real work:</strong> open, done and blocked counts are calculated from tasks. The "Work done, outcome not moving" signal (F4) uses these counts. An initiative with no tasks shows "No tasks yet".</li>
 <li><strong>Outcome stays separate from output:</strong> tasks never move key result progress. Task completion shows beside the key result as "4 of 9 tasks done".</li>
 <li><strong>Help requests:</strong> the one way to ask for help (it replaces F5 dependencies and Follow-up asks). From a task, initiative or key result, a person asks a person or a team. States: Open → Accepted → Done, or Declined (reason required) or Withdrawn (by the asker). A request to a person is answered by that person; a request to a team by any member who is not read-only, and the first accept takes it; the team lead is reminded if it is still open after 3 working days. Accepting a request about a task adds the helper as a collaborator; about an initiative or key result it names them as the helper. The asker marks it Done and can thank the helper. A declined request about a key result sets that key result's risk flag and goes into the next review. Marking a task Blocked asks "Who can unblock this?" and creates the request in the same step.</li>
-<li><strong>Help wanted:</strong> the team page's Help wanted tab and box list open requests from and to the team; Home › Company lists the oldest open requests across the organisation. Anyone in the organisation can offer to help, which sends the asker an offer to accept.</li>
+<li><strong>Help wanted:</strong> the team page's Help wanted tab and box list open requests from and to the team; Home › Company lists the oldest open requests across the organisation. Anyone in the organisation can offer to help, which sends the asker an offer to accept; a request has one open offer at a time (a later offer replaces it), and accepting makes the offerer the helper. The asker or the asking team's lead can remind an open request; a reminder only notifies, so it has no Undo. On a team's Help wanted, To us means sent to the team, a unit under it or one of its people (Done hidden); From us means about the team's key results, initiatives or tasks (Open, Accepted and Done).</li>
 <li><strong>Work together:</strong> anyone with access can join a task as a collaborator and leave it again. Owner and collaborators see it in My work and are told about its comments and status changes. The owner can hand a task over to someone else with a note.</li>
 <li><strong>Comments:</strong> every task and initiative has a discussion thread (F18): mentions, replies, reactions, resolve, kudos when done.</li>
 <li><strong>Working out loud:</strong> anyone in the owning or a contributing team posts a short initiative update (what moved, what's next, help needed). It shows on the initiative, in the team's What changed and in the weekly digest.</li>
@@ -5413,7 +5419,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <h4 id="data_3">Data</h4>
 <ul>
 <li><code>initiative_teams</code> (in <em>Data model and rules</em>): initiative, unit, contact person, what they deliver. The owning team stays <code>initiatives.unit_id</code>.</li>
-<li>A task's doing team is its owner's home unit (<code>people.home_unit_id</code>); no new task field.</li>
+<li>A task's doing team is its owner's home unit (<code>people.home_unit_id</code>); no new task field. A team's Work tab shows an initiative as Contributing when the team is a named contributing team or one of its members does a task on it; tasks done and open per contributing team are counted by the task owner's home unit.</li>
 <li>Writes go through the event log with Undo.</li>
 </ul>
 <h4 id="collaboration-status-sharing-and-team-planning_5"><strong>Collaboration, status, sharing and team planning</strong></h4>
@@ -5516,7 +5522,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <tr>
 <td>AC74</td>
 <td>F20</td>
-<td>an initiative's owner or the owning team's lead adds a contributing team with a contact and what it delivers</td>
+<td>an initiative's owner, the owning team's lead, the CEO or an admin adds a contributing team with a contact and what it delivers</td>
 <td>the initiative shows on that team's Work tab, the contact is notified, and Undo removes the team</td>
 </tr>
 <tr>
@@ -6545,7 +6551,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 <tr>
 <td>Contributing team added or removed; initiative update posted; initiative status changed</td>
-<td>Contributing team's contact; followers of the initiative</td>
+<td>Initiative owner, owning team's lead and each contributing team's contact (its lead when no contact is set); listed in the owning team's weekly digest</td>
 <td>In-app; in the weekly digest</td>
 <td>On</td>
 </tr>
@@ -6930,7 +6936,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <td>Yes</td>
 <td>Owning or contributing unit</td>
 <td>Own KR and its initiatives</td>
-<td>In owning or contributing unit; complete if owner or collaborator</td>
+<td>In owning or contributing unit; change status (To do, Doing, Blocked, Done) if owner, creator or collaborator</td>
 <td>—</td>
 </tr>
 <tr>
@@ -8262,7 +8268,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <tr>
 <td>AC74</td>
 <td>F20</td>
-<td>an initiative's owner or the owning team's lead adds a contributing team with a contact and what it delivers</td>
+<td>an initiative's owner, the owning team's lead, the CEO or an admin adds a contributing team with a contact and what it delivers</td>
 <td>the initiative shows on that team's Work tab, the contact is notified, and Undo removes the team</td>
 </tr>
 <tr>

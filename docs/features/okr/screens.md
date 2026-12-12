@@ -446,7 +446,7 @@ Layout: [`w-follow-me`](../../../docs/screens/wireframes/w-follow-me.html) · ca
 | Purpose | My tasks, and help requests to me, to my teams and sent by me; overdue first. |
 | Header | Period picker · Team picker · New task (primary) |
 | Summary | None |
-| Toolbar | Search · Filter · Show (default Tasks; help requests are always listed beside them) · count · view switch Table / Kanban · Display (group by) |
+| Toolbar | Search · Filter · Show (Tasks and help requests, default; or Help requests only) · count · view switch Table / Kanban · Display (group by) |
 | Content | One box “Tasks and help requests”, grouped: My tasks · Help requests to me and my teams · Help requests I sent; tasks show To do, Doing, Blocked, Done; help requests show Open, Accepted, Done |
 | Side panel | None |
 | Components | PageToolbar, ContentBox, GroupSection, DataTable, StatusPill |
@@ -466,7 +466,7 @@ Layout: [`w-follow-all`](../../../docs/screens/wireframes/w-follow-all.html) · 
 | Purpose | Everyone's tasks and help requests. |
 | Header | Period picker · Team picker · New task (primary) |
 | Summary | None |
-| Toolbar | Search · Filter · Show (default Tasks; help requests are always listed beside them) · count · view switch Table / Kanban · Display (group by) |
+| Toolbar | Search · Filter · Show (Tasks and help requests, default; or Help requests only) · count · view switch Table / Kanban · Display (group by) |
 | Content | The same box grouped by team |
 | Side panel | None |
 | Components | PageToolbar, ContentBox, GroupSection, DataTable, StatusPill |

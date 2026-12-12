@@ -34,7 +34,7 @@ One shared control decides which levels a list shows: Objectives, Key results, I
 | Strategy › Initiatives | Initiatives | Add Tasks to see the work behind each initiative |
 | Execution › Cycle › Planning | Objectives · Key results | Drafts for the next period |
 | Execution › Cycle › Close | Objectives · Key results | Add Tasks to see open work before grading |
-| Follow-up (For me, All) | Tasks | Asks are always listed beside them |
+| Follow-up (For me, All) | Tasks | Default Tasks and help requests; the other choice is Help requests only |
 | Teams › team page › OKRs | Objectives · Key results | The Execution list scoped to the team |
 | Teams › team page › Work | Initiatives · Tasks | Ours, Contributing or All; tasks done by our members on other teams' work included |
 | Home (Company, My team, Me) · key results box | Objectives · Key results | Scoped to the tab; F21 |
