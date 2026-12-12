@@ -40,7 +40,7 @@ The Altely OKR feature turns the company strategy into team-owned objectives and
 
 ## Features
 
-Twenty-two features (F1–F22) make up the OKR module. Each spec gives the purpose, the behaviour, the rules, the edge cases and how a team collaborates on it (status, sharing, working together and team planning); the calculations are in *Data model and rules* and the testable statements in *Acceptance criteria*.
+Twenty-three features (F1–F23) make up the OKR module. Each spec gives the purpose, the behaviour, the rules, the edge cases and how a team collaborates on it (status, sharing, working together and team planning); the calculations are in *Data model and rules* and the testable statements in *Acceptance criteria*.
 
 **Terms used everywhere in this spec and in the app:** *cycle* is the OKR period people see (the table is `periods`; user text never says period or quarter for it); *team* is a unit of type team, and *unit* means any level of the organisation (company, department, team); *help request* is the one word for asking another person or team for help (no dependencies or asks); *collaborator* is a person who joined a task; *contributor* is a person or team sharing a key result; *contributing team* is a team helping on another team's initiative; *key result* is written out in text, KR only in tight tables; *organisation* in prose, Organization only as the Settings tab name.
 
@@ -58,7 +58,7 @@ Twenty-two features (F1–F22) make up the OKR module. Each spec gives the purpo
 | P9 Team › OKRs; Health metrics panel | Team page · OKRs (w-team-okrs); health metrics show on Team page · Overview when built |
 | P10 Home | Home › Company, My team, Me (w-home-company, w-home-team, w-home-me) |
 | P11 Planning board | Execution › Cycle › Planning (w-cycle-planning) |
-| P12 OKR library; OKRs › OKR library | Execution › Cycle › Library (w-cycle-library) |
+| P12 OKR library; OKRs › OKR library | Settings › OKRs › Templates (w-settings-okrs-templates) |
 | P13 Settings › OKRs; Settings › OKRs › Approvals and permissions | Settings › OKRs › Cycle (w-settings-okrs-cycle) |
 | P14 Team planning session | Execution › Cycle › Session (w-cycle-session) |
 | Team › Rhythm; Team check-in mode | Team page · Team check-in (w-team-checkin) |
@@ -66,9 +66,9 @@ Twenty-two features (F1–F22) make up the OKR module. Each spec gives the purpo
 | Settings › Notifications; Inbox Monday digest | Inbox › Settings (w-inbox-settings); Inbox (w-inbox) |
 | Check-in rate by team and week | Reports › Teams (w-reports-teams) |
 
-A view offered in a view switch without its own wireframe (for example Kanban on Initiatives or Follow-up, Table on Library, Cards on All teams, Kanban and Timeline on a team's Work) is the shared view component showing that page's items and toolbar.
+A view offered in a view switch without its own wireframe (for example Kanban on Initiatives or Follow-up, Table on Settings › OKRs › Templates, Cards on All teams, Kanban and Timeline on a team's Work) is the shared view component showing that page's items and toolbar.
 
-The features follow the app menu: each main section below is a page tab in OKRs (or the place outside OKRs where the feature lives), and each feature sits under the page where it lives. Feature numbers F1–F22 stay the same, so references elsewhere in this document still hold.
+The features follow the app menu: each main section below is a page tab in OKRs (or the place outside OKRs where the feature lives), and each feature sits under the page where it lives. Feature numbers F1–F23 stay the same, so references elsewhere in this document still hold.
 
 Collaboration on every feature follows [the collaboration model](../../platform/collaboration.md).
 
@@ -107,6 +107,46 @@ Kanban and Timeline on this page, editing values on the map, and custom map layo
 ![Strategy › Company OKRs · Map](../../../public/specs/okr/pages/w-strategy-company-map.png)
 
 Layout: [`w-strategy-company-map`](../../../docs/screens/wireframes/w-strategy-company-map.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+#### F23 Create: one New button, guided and from template
+
+##### Purpose and behaviour
+
+**Purpose:** create an objective, key result, initiative or task from where you are, in the way that suits you: blank, guided or from a template. Decided 12 Dec 2026 with the board.
+
+- **One shared button (NewButton and NewMenu):** the primary header button on Strategy › Company OKRs reads "New" with a caret. The menu has two parts: on the left the level (Objective, Key result, Initiative, Task), each saying where it will go; on the right the way for that level: Blank, Guided, From template (with the number of templates), the three templates the person used last, and Browse all templates. Other pages keep their own primary button for now and reuse the same component when they move over.
+- **Context default:** with a row or card selected (Overview, Rows, Cards, Columns), the menu opens on the level below it with that item as parent ("Task under Partner-sourced pipeline"). With nothing selected it opens on Objective under the company. A key result, initiative or task needs a parent; the form asks for one when there is none.
+- **Keyboard:** N opens the menu when focus is not in a field; arrows move; B, G and T pick the way; Escape closes.
+- **Blank** opens the existing form for that level in the side window.
+- **Guided** opens the side window with a stepper. Objective: Supports · Outcome · Key results · Work · Review. Key result: Measure · Target · Work · Review. Initiative: What it moves · Teams · Tasks · Review. Task: Details · Review. Each step shows the F8 quality checks. Ask Altely suggests key results, initiatives and tasks from the objective and earlier periods; Add puts one in the list as an unsaved item. Save draft saves everything so far as drafts; Back and Next keep what was typed.
+- **From template** opens the large modal (`--size-modal-lg`, 1120 px). One line holds the level switch, Search, Function, Source (Company, Altely, Mine) and the count. Cards sit in two columns; the preview on the right shows source, owner, times used and average final score, the template's fill-in fields, and What will be created as a tree with a tick per item. Use template opens the Guided window at Review, filled in; nothing is saved until the person saves. Owners, baselines and dates stay blank.
+- **Fill-in fields:** a template can define fields (for example Region, Product, Market), each with a name, a label, an optional default and whether it is required. A field is written as \[name\] in any title or description of the template; the picker asks for each value once and fills it everywhere in the preview and the created items. An empty required field keeps Use template disabled.
+- **Save as template:** the ⋯ menu of every objective, key result, initiative and task has Save as template. It copies the item and everything under it (titles, descriptions, metric types, directions, units, targets as suggestions, initiatives and tasks) into a Draft template owned by that person, without owners, baselines, values, check-ins, comments or dates, and opens it in Settings › OKRs › Templates, where words can be turned into fill-in fields.
+- **Rights:** creating follows F13 for the level and the parent. A level the person may not create is greyed in the menu with the reason, and the server refuses it anyway. Save as template needs view rights on the item; publishing a company template stays with admins (F17).
+
+##### Rules
+
+| Case | Rule |
+| --- | --- |
+| A lower-level template used under a parent | A key result template needs an objective; an initiative template a key result or none; a task template an initiative or a key result. The parent comes from the context or is picked at Review |
+| Template changed after use | Items already created keep their text; times used and average score count only items created from the template |
+| Template retired | It leaves the picker and Recent; items created from it keep the link for reporting |
+| Field never used in the text | Warned in the template editor and not asked in the picker |
+| Undo | A create from any way is one write with a toast and Undo that removes everything it created and the template use |
+
+##### Where it lives, screens and flows
+
+- **Navigation:** the New button on Strategy › Company OKRs; templates are written and published in Settings › OKRs › Templates (F17)
+- **Screens:** New menu (w-new-menu), Form: Guided create (w-new-guided), Modal: From template (w-new-template), Settings › OKRs › Templates (w-settings-okrs-templates)
+- **Data:** `templates` gains level and fields; new `template_items` and `template_uses`; `objectives`, `key_results`, `initiatives` and `tasks` get `template_id`
+- **Reuse:** NewButton and NewMenu are shared components in `components/betelos`; Blank reuses the existing forms; Guided is one SideWindow with a Stepper; the picker is Modal (large) with FilterBar and Card; the Templates page is the shared ListBox
+- **Flows:** UF2 (Start from template opens this picker)
+
+##### Not now
+
+The New button on other pages (Execution, team pages, Initiatives, Follow-up, Home), new planning-session template packs beyond F17, and AI-generated templates.
+
+- **Acceptance criteria:** AC102–AC111
 
 #### F7 Progress, status and confidence
 
@@ -676,17 +716,17 @@ Cycle overview, trends and compare (P6). Features: F11.
 A custom report builder with formulas, and scheduled exports to BI tools.
 
 
-### Execution › Cycle › Library
+### Settings › OKRs › Templates
 
-OKR templates by function and priority type (P12). Features: F17.
+Templates for every level, written and published here and picked from the New menu (P12). Features: F17, F23.
 
 #### F17 OKR library and templates
 
 ##### Purpose and behaviour
 
 - Templates by function (sales, product, engineering, customer success, people, finance, operations) and by priority type (grow revenue, enter a market, improve retention, ISO certification).
-- Each template holds an objective, 3–4 key results with suggested metrics (baselines blank) and suggested initiatives.
-- Company templates: anyone can draft, admins publish, in the central Templates library.
+- Templates exist at four levels (F23): an objective with its key results, initiatives and tasks; a key result with its initiatives; an initiative with its tasks; a task. Metrics are suggested and baselines stay blank. A template can define fill-in fields such as \[region\].
+- Company templates: anyone can draft, admins publish, in Settings › OKRs › Templates. Anyone can turn an item into a draft template with Save as template (F23).
 
 ##### **Collaboration, status, sharing and team planning**
 
@@ -700,8 +740,8 @@ OKR templates by function and priority type (P12). Features: F17.
 
 ##### Where it lives, screens and flows
 
-- **Navigation:** OKRs › OKR library (P12); “Start from template” in forms and the planning session
-- **Screens:** P12 OKR library
+- **Navigation:** Settings › OKRs › Templates (P12); the New menu (F23) and the planning session
+- **Screens:** Settings › OKRs › Templates (w-settings-okrs-templates)
 - **Flows:** UF2, UF11
 
 ##### Not now
@@ -885,7 +925,7 @@ From the cycle evaluation of 11 December 2026.
 
 - **History:** every change to the cycle's settings (check-in day, time zone, wording, thresholds, limits, rules) and every automatic step (moving a period to Closing, purging the trash) is logged with who or what did it, when, and the value before and after. Settings › OKRs › Cycle shows this History.
 - **Snapshots:** when a period becomes current, and when it closes, Altely stores a snapshot of its objectives and key results (owner, target, start value, weight, approval). Scope change since start (added, dropped, re-targeted) is measured against the start snapshot.
-- **Overview:** Execution › Cycle gets an Overview section first in its section switch (Overview · Planning · Session · Close · Library · Trash): the stage and days left, share on pace and scope change since start in the summary strip, a timeline from planning to close with today, a scope chart, and a readiness table per team for the current stage.
+- **Overview:** Execution › Cycle gets an Overview section first in its section switch (Overview · Planning · Session · Close · Trash): the stage and days left, share on pace and scope change since start in the summary strip, a timeline from planning to close with today, a scope chart, and a readiness table per team for the current stage.
 - **Planning** lists every team in scope, including teams with no drafts, and shows the planning deadline in the kicker. The coverage strip says how many planned objectives are not linked to a priority.
 - **Session** looks back at the current period while the next one is being planned (the last closed period only when there is no current one).
 - **Close** shows readiness for every team to admins and leads of top-level units. Starting the next period with objectives ungraded warns and lists them; the admin may proceed, and those teams can still grade in the closed period. Objectives carried over two or more times show the chain.
@@ -1210,7 +1250,7 @@ One testable line per criterion, in EARS form. Every task in [tasks.md](tasks.md
 | OKR-AC-88 | AC88 | F19 | WHEN the task migration runs, THE SYSTEM SHALL ensure that each existing ask becomes a help request about the same key result, from the same person to the same team, with the same due date and status (open → Open, accepted → Accepted, done → Done, declined → Declined with its reason), and nothing is lost. |
 | OKR-AC-89 | AC89 | F4 | WHEN more than half of the tasks on a key result's initiatives are done while its progress is below 25%, THE SYSTEM SHALL ensure that the key result shows "Work done, outcome not moving" in its side window and on Execution, and the signal goes away when either condition stops holding. |
 | OKR-AC-90 | AC90 | F16 | WHEN a health metric is red at two check-ins in a row, THE SYSTEM SHALL ensure that its owner and the team lead are told, and the next planning session lists it as a key result candidate. |
-| OKR-AC-91 | AC91 | F17 | WHEN someone starts an objective from a template, THE SYSTEM SHALL ensure that the form opens filled with the template's objective, key results with metrics and blank baselines, and suggested initiatives; nothing is saved until they save, and the template's times-used count goes up by one. |
+| OKR-AC-91 | AC91 | F17 | WHEN someone starts an objective from a template, THE SYSTEM SHALL ensure that the Guided window opens at Review, filled with the template's objective, key results with metrics and blank baselines, and suggested initiatives; nothing is saved until they save, and the template's times-used count goes up by one. |
 | OKR-AC-92 | AC92 | F19 | WHEN a help request to a team is still Open after 3 working days, THE SYSTEM SHALL ensure that the team lead gets a reminder in the Inbox once, and the request shows as overdue on the team's Help wanted tab. |
 | OKR-AC-93 | AC93 | F13 | WHEN someone who is not in the owning or a contributing team opens a task on an initiative, THE SYSTEM SHALL ensure that they can join it as a collaborator and comment, but cannot add, edit, take or delete tasks there; the server refuses those actions with a message naming who can. |
 | OKR-AC-94 | AC94 | F22 | WHEN someone opens Strategy › Company OKRs, THE SYSTEM SHALL ensure that it opens in Overview the first time and in the person's last view after that; a shared link opens the view, Show levels, Display and Columns path it was shared with. |
@@ -1221,6 +1261,16 @@ One testable line per criterion, in EARS form. Every task in [tasks.md](tasks.md
 | OKR-AC-99 | AC99 | F22 | WHEN someone picks a start in Start the view with, then clicks a card, THE SYSTEM SHALL ensure that the first column lists the chosen items; each click opens the next column with the selected card's children along the chain shown in the menu; levels unticked in Show are skipped; the path is in the link; arrow keys move between and within columns. |
 | OKR-AC-100 | AC100 | F22 | WHEN someone adds an item with + or N in a column, THE SYSTEM SHALL ensure that an inline card opens with Owner, Due and Supports; Enter saves it under the selected parent with a toast and Undo; Escape cancels; the server refuses it if the person may not create that level (F13). |
 | OKR-AC-101 | AC101 | F22 | WHEN Map is open, THE SYSTEM SHALL ensure that each card shows a status colour bar, key result progress and confidence with their change since last week and trend lines; Expand lists its key results in the card; Depth, Colour and the Objectives · Teams switch change the map in place; notes and viewers show on the map. |
+| OKR-AC-102 | AC102 | F23 | WHEN someone opens New on Strategy › Company OKRs, THE SYSTEM SHALL ensure that the menu shows the four levels with where each goes and, for the chosen level, Blank, Guided and From template with the template count, the three most recent templates and Browse all templates; N opens it, arrows move, B, G and T pick the way, Escape closes. |
+| OKR-AC-103 | AC103 | F23 | WHEN a row or card is selected when New opens, THE SYSTEM SHALL ensure that the menu starts on the level below it with that item as parent (a key result gives Task under it, an objective gives Key result under it); with nothing selected it starts on Objective under the company. |
+| OKR-AC-104 | AC104 | F23 | WHEN the person may not create a level, THE SYSTEM SHALL ensure that that level is greyed in the menu with the reason, and the server refuses a create sent anyway (F13). |
+| OKR-AC-105 | AC105 | F23 | WHEN someone moves through Guided and clicks Save draft, THE SYSTEM SHALL ensure that everything written so far is saved as drafts with a toast and Undo; Back and Next never lose typed text; each step shows its checks live. |
+| OKR-AC-106 | AC106 | F23 | WHEN Ask Altely suggests a key result, initiative or task in Guided, THE SYSTEM SHALL ensure that Add puts it in the list as an unsaved item the person can edit or remove; nothing is saved until Save draft or Create. |
+| OKR-AC-107 | AC107 | F23 | WHEN someone picks a template and fills its fields, THE SYSTEM SHALL ensure that the preview replaces every \[field\] in titles and descriptions with the value; Use template stays disabled while a required field is empty. |
+| OKR-AC-108 | AC108 | F23 | WHEN someone clicks Use template, THE SYSTEM SHALL ensure that the Guided window opens at Review with the ticked items under the chosen parent and owners, baselines and dates blank; unticked items are left out; nothing is saved until they save; saving records a template use and adds one to times used. |
+| OKR-AC-109 | AC109 | F23 | WHEN the template picker opens, THE SYSTEM SHALL ensure that it is the 1120 px modal; the level switch, Search, Function, Source and the count sit on one line; the preview shows source, owner, times used, average final score and What will be created. |
+| OKR-AC-110 | AC110 | F23 | WHEN someone chooses Save as template in an item's ⋯ menu, THE SYSTEM SHALL ensure that a Draft template of that level is made from the item and everything under it, without owners, baselines, values, check-ins, comments or dates, and opens in Settings › OKRs › Templates. |
+| OKR-AC-111 | AC111 | F23 | WHEN a create from any way is undone, THE SYSTEM SHALL ensure that Undo removes every item it created and the template use, in one step. |
 
 ## Non-functional requirements
 

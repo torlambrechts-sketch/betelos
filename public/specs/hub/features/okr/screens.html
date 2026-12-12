@@ -260,7 +260,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Header</td>
-<td>Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export)</td>
+<td>Kicker · Period picker · Start review · New (primary; menu F23) · ⋯ (Export)</td>
 </tr>
 <tr>
 <td>Summary</td>
@@ -303,7 +303,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Header</td>
-<td>Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export)</td>
+<td>Kicker · Period picker · Start review · New (primary; menu F23) · ⋯ (Export)</td>
 </tr>
 <tr>
 <td>Summary</td>
@@ -346,7 +346,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Header</td>
-<td>Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export)</td>
+<td>Kicker · Period picker · Start review · New (primary; menu F23) · ⋯ (Export)</td>
 </tr>
 <tr>
 <td>Summary</td>
@@ -389,7 +389,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Header</td>
-<td>Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export)</td>
+<td>Kicker · Period picker · Start review · New (primary; menu F23) · ⋯ (Export)</td>
 </tr>
 <tr>
 <td>Summary</td>
@@ -432,7 +432,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Header</td>
-<td>Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export)</td>
+<td>Kicker · Period picker · Start review · New (primary; menu F23) · ⋯ (Export)</td>
 </tr>
 <tr>
 <td>Summary</td>
@@ -475,7 +475,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Header</td>
-<td>Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export)</td>
+<td>Kicker · Period picker · Start review · New (primary; menu F23) · ⋯ (Export)</td>
 </tr>
 <tr>
 <td>Summary</td>
@@ -496,6 +496,135 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tr>
 <td>Components</td>
 <td>MapCanvas, MapCard, Sparkline, StickyNote, PersonAvatar</td>
+</tr>
+</tbody>
+</table>
+<h4 id="new-menu--company-okrs">New menu · Company OKRs</h4>
+<p>ID: <code>w-new-menu</code></p>
+<p><img alt="New menu · Company OKRs" src="/specs/okr/pages/w-new-menu.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-new-menu.html"><code>w-new-menu</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-new-menu.png">Full size</a> · F23 Create</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Create an objective, key result, initiative or task in one of three ways from one shared button (F23, AC102–AC104).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>Kicker · Period picker · Start review · New (primary dropdown, F23) · ⋯ (Export)</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>Summary strip</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>The page keeps its toolbar</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>NewMenu popover under the New button: left, the level (Objective, Key result, Initiative, Task) with where it will go; right, the way for the chosen level: Blank (B), Guided (G), From template (T) with the template count, Recent templates (3) and Browse all templates. N opens the menu; arrows move; Escape closes. On a selected row the menu starts on the level below it, with that row as parent</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>NewButton, NewMenu (popover), Kbd</td>
+</tr>
+</tbody>
+</table>
+<h4 id="form-guided-create">Form: Guided create</h4>
+<p>ID: <code>w-new-guided</code></p>
+<p><img alt="Form: Guided create" src="/specs/okr/pages/w-new-guided.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-new-guided.html"><code>w-new-guided</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-new-guided.png">Full size</a> · F23 Create</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Write an objective with its key results and work in five steps, with checks and suggestions (F23, AC105, AC106).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>Form header: context line (level · Guided · page) and title; back, next, full screen and close buttons</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>None; the page behind keeps its toolbar</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>Stepper Supports · Outcome · Key results · Work · Review. Shown at Key results: key results written so far (metric, baseline → target, cadence, owner), Add a key result, Suggested by Ask Altely with Add per suggestion, Checks (count 2–5, a number on every key result, missing baselines). Footer Back · Save draft · Next. Key result, initiative and task use the same window with fewer steps</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>This is the side window (600 px)</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>SideWindow, Stepper, Field, QualityScore, Suggestion</td>
+</tr>
+</tbody>
+</table>
+<h4 id="modal-from-template">Modal: From template</h4>
+<p>ID: <code>w-new-template</code></p>
+<p><img alt="Modal: From template" src="/specs/okr/pages/w-new-template.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-new-template.html"><code>w-new-template</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-new-template.png">Full size</a> · F23 Create</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Pick a template, fill its fields and see exactly what will be created (F23, AC107–AC109).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>Modal header: context line (level · From template · page); close button</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>Level switch Objective · Key result · Initiative · Task · Search · Function · Source (Company, Altely, Mine) · count, all on one line</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>Template cards (function, name, what it holds, times used) in two columns; preview on the right: source and owner, use and average score, fill-in fields (here Region), What will be created as a tree with a tick per item. Footer: what will be created as drafts, Cancel, Use template (opens the Guided window at Review)</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>This is the large modal (1120 px)</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>Modal (large), SegmentedControl, FilterBar, Card, Field, TreeChecklist</td>
 </tr>
 </tbody>
 </table>
@@ -742,7 +871,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter · Show (default Objectives · Key results) · count</td>
+<td>Section switch Planning / Session / Close / Trash (left) · Search · Filter · Show (default Objectives · Key results) · count</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -785,7 +914,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Section switch Planning / Session / Close / Library / Trash (left) · Search</td>
+<td>Section switch Planning / Session / Close / Trash (left) · Search</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -828,7 +957,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter · Show (default Objectives · Key results) · count</td>
+<td>Section switch Planning / Session / Close / Trash (left) · Search · Filter · Show (default Objectives · Key results) · count</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -841,49 +970,6 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tr>
 <td>Components</td>
 <td>PageToolbar (section switch), ContentBox, DataTable</td>
-</tr>
-</tbody>
-</table>
-<h4 id="execution--cycle--library">Execution › Cycle › Library</h4>
-<p>ID: <code>w-cycle-library</code></p>
-<p><img alt="Execution › Cycle › Library" src="/specs/okr/pages/w-cycle-library.png" /></p>
-<p>Layout: <a href="/specs/hub/screens/wireframes/w-cycle-library.html"><code>w-cycle-library</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
-<p><a href="https://altely.com/specs/okr/pages/w-cycle-library.png">Full size</a> · Canvas board <a href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u">PW-cycle-library</a></p>
-<table>
-<thead>
-<tr>
-<th>Region</th>
-<th>Specification</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Purpose</td>
-<td>OKR templates by function and priority type.</td>
-</tr>
-<tr>
-<td>Header</td>
-<td>Period picker · Team picker · New template (primary)</td>
-</tr>
-<tr>
-<td>Summary</td>
-<td>None</td>
-</tr>
-<tr>
-<td>Toolbar</td>
-<td>Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter · view switch Cards / Table · Display</td>
-</tr>
-<tr>
-<td>Content</td>
-<td>Template cards (function, name, key results, use count)</td>
-</tr>
-<tr>
-<td>Side panel</td>
-<td>None</td>
-</tr>
-<tr>
-<td>Components</td>
-<td>PageToolbar (section switch, view switch), ContentBox, CardGrid</td>
 </tr>
 </tbody>
 </table>
@@ -914,7 +1000,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter</td>
+<td>Section switch Planning / Session / Close / Trash (left) · Search · Filter</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -1649,7 +1735,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Section switch Cycle / Import (left) · Search</td>
+<td>Section switch Cycle / Templates / Import (left) · Search</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -1662,6 +1748,49 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tr>
 <td>Components</td>
 <td>PageToolbar (section switch), ContentBox, Field</td>
+</tr>
+</tbody>
+</table>
+<h4 id="settings--okrs--templates">Settings › OKRs › Templates</h4>
+<p>ID: <code>w-settings-okrs-templates</code></p>
+<p><img alt="Settings › OKRs › Templates" src="/specs/okr/pages/w-settings-okrs-templates.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-settings-okrs-templates.html"><code>w-settings-okrs-templates</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-settings-okrs-templates.png">Full size</a> · F17 OKR library and templates · F23 Create</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Write, edit and publish templates for every level: objectives (with their key results, initiatives and tasks), key results, initiatives and tasks (F17, F23). Picking a template happens in the New menu.</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>New template (primary)</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>Section switch Cycle · Templates · Import (left) · Search · Filter · Show (default all levels) · view switch Cards · Table · Display</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>Template cards: level label, function, status (Draft shown), times used, name, what it holds; Use template opens the From template modal on that template; Edit for owners and admins</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>PageToolbar (section switch, view switch), ShowLevels, ContentBox, CardGrid</td>
 </tr>
 </tbody>
 </table>
@@ -1692,7 +1821,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Section switch Cycle / Import (left) · Search</td>
+<td>Section switch Cycle / Templates / Import (left) · Search</td>
 </tr>
 <tr>
 <td>Content</td>

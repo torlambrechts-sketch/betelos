@@ -10,7 +10,7 @@ Every page in every module (Strategy, OKRs, Teams, Work, Meetings, Insights) is 
 4. **Page header:** kicker (organisation · period · week · days left) with help; title = the tab's name, or the section's name on pages with sections. No description line, no chips.
 5. **Header actions, right, in this order:** period picker, team picker, secondary buttons, one primary button, ⋯ (Export and rare actions).
 6. **Summary strip (optional):** one white box with 3–4 numbers in a row. There are no navy boxes.
-7. **Page toolbar (38 px):** section switch at the left on pages with sections (Cycle: Planning · Session · Close · Library · Trash), then Search, Filter with the count of active filters and the number shown; the view switch and Display at the right.
+7. **Page toolbar (38 px):** section switch at the left on pages with sections (Cycle: Planning · Session · Close · Trash), then Search, Filter with the count of active filters and the number shown; the view switch and Display at the right.
 8. **Content:** the main content box(es). Groups inside are collapsible sections, open by default. Main boxes have no collapse button.
 9. **Side panel (optional):** a 360 px column on the right; the only kind of box with a collapse button.
 

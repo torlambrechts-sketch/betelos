@@ -120,7 +120,7 @@ Layout: [`w-strategy-company-overview`](../../../docs/screens/wireframes/w-strat
 | Region | Specification |
 | --- | --- |
 | Purpose | How the company's objectives are doing against the expected line, and why; the default view (F22, AC94, AC95). |
-| Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Header | Kicker · Period picker · Start review · New (primary; menu F23) · ⋯ (Export) |
 | Summary | Summary strip: progress, on track · at risk · off track, average confidence, checked in this week |
 | Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display; the Overview box has its own switch Brief · Objectives · Decisions |
 | Content | Objectives as expandable rows: progress against expected (bar with the expected mark), status, Open objective. An open objective lists its key results (value, points against expected, status, Quick view); a selected key result lists the initiatives moving it with progress and task counts. Brief: a written summary of the week; Decisions: change requests and help requests waiting for a decision |
@@ -140,7 +140,7 @@ Layout: [`w-strategy-company-rows`](../../../docs/screens/wireframes/w-strategy-
 | Region | Specification |
 | --- | --- |
 | Purpose | Every level of the company's OKRs in one tree, from strategic priority to task (F22, AC96). |
-| Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Header | Kicker · Period picker · Start review · New (primary; menu F23) · ⋯ (Export) |
 | Summary | Summary strip |
 | Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display; shown here with Show open and all four levels ticked |
 | Content | Grouped by strategic priority: objective › key result › initiative › task, with a key result's own tasks directly under it. Each row has a level label (Obj, KR, Init, Task). Columns adapt to the level: progress (key results and objectives), tasks done and blocked (initiatives), status (task statuses for tasks), confidence (key results), people, due or last update, Help (open help requests). Closed rows say what they hold ("2 initiatives · 7 tasks") |
@@ -160,7 +160,7 @@ Layout: [`w-strategy-company-display`](../../../docs/screens/wireframes/w-strate
 | Region | Specification |
 | --- | --- |
 | Purpose | How the list looks: group, sort, fields and how many levels open (F22, AC97). |
-| Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Header | Kicker · Period picker · Start review · New (primary; menu F23) · ⋯ (Export) |
 | Summary | Summary strip |
 | Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display; Display open |
 | Content | Display popover: Group by Strategic priority, Team, Owner, Status or None; Sort Status, Progress, Due or Title; Fields Progress, Status, Confidence, People, Due · last update, Help requests, Team, Tags; Open levels All, Objectives only, Down to key results; saved per person; Reset. Show decides the levels, Display how they look |
@@ -180,7 +180,7 @@ Layout: [`w-strategy-company-cards`](../../../docs/screens/wireframes/w-strategy
 | Region | Specification |
 | --- | --- |
 | Purpose | One card per item at the lowest level shown, grouped by its parents (F22, AC98). |
-| Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Header | Kicker · Period picker · Start review · New (primary; menu F23) · ⋯ (Export) |
 | Summary | Summary strip |
 | Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display |
 | Content | With Show Objectives · Key results · Initiatives: initiative cards grouped by objective › key result, with status, help, people, owning and contributing teams, due date, progress and task counts. With Objectives · Key results: key result cards grouped by objective (as on Execution) |
@@ -200,7 +200,7 @@ Layout: [`w-strategy-company-columns`](../../../docs/screens/wireframes/w-strate
 | Region | Specification |
 | --- | --- |
 | Purpose | Drill down from a chosen start: the first column is your choice and every next column follows from the selected card (F22, AC99, AC100). |
-| Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Header | Kicker · Period picker · Start review · New (primary; menu F23) · ⋯ (Export) |
 | Summary | Summary strip (stays when the view changes, PLAT-AC-44) |
 | Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display; shortcuts row in the box: Click drill into · N new in column · ↵ save · ⌥L link · ← → move between columns |
 | Content | Column browser: first column header is a dropdown "Start the view with" (Strategic priority, Objective, Team, Key result, Initiative, Owner, each showing its chain); columns Objectives › Key results › Initiatives (with "On the key result" tasks) › Tasks; the selected card is navy with an arrow; + or N adds in place with Owner, Due and Supports; levels unticked in Show are skipped. Under the columns: how the selected item connects (supports, help requests, contributing teams, shared key results) with + Link |
@@ -220,12 +220,72 @@ Layout: [`w-strategy-company-map`](../../../docs/screens/wireframes/w-strategy-c
 | Region | Specification |
 | --- | --- |
 | Purpose | The company's OKRs as a map: company on top, company objectives under it, the teams behind each objective under those (F22, AC31–AC33, AC101). |
-| Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Header | Kicker · Period picker · Start review · New (primary; menu F23) · ⋯ (Export) |
 | Summary | Summary strip (stays when the view changes, PLAT-AC-44) |
 | Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display; in the box: Objectives · Teams, Depth (3; 4 adds strategic priorities), Colour (status or confidence) |
 | Content | MapCanvas: cards with a status colour bar, key results progress and confidence (1–10) with change and trend lines, counts and Expand to list key results; one card expanded; viewers, notes, list, layout, full screen, export and link buttons; zoom and lock at the bottom right |
 | Side panel | None |
 | Components | MapCanvas, MapCard, Sparkline, StickyNote, PersonAvatar |
+
+#### New menu · Company OKRs
+
+ID: `w-new-menu`
+
+![New menu · Company OKRs](../../../public/specs/okr/pages/w-new-menu.png)
+
+Layout: [`w-new-menu`](../../../docs/screens/wireframes/w-new-menu.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-new-menu.png) · F23 Create
+
+| Region | Specification |
+| --- | --- |
+| Purpose | Create an objective, key result, initiative or task in one of three ways from one shared button (F23, AC102–AC104). |
+| Header | Kicker · Period picker · Start review · New (primary dropdown, F23) · ⋯ (Export) |
+| Summary | Summary strip |
+| Toolbar | The page keeps its toolbar |
+| Content | NewMenu popover under the New button: left, the level (Objective, Key result, Initiative, Task) with where it will go; right, the way for the chosen level: Blank (B), Guided (G), From template (T) with the template count, Recent templates (3) and Browse all templates. N opens the menu; arrows move; Escape closes. On a selected row the menu starts on the level below it, with that row as parent |
+| Side panel | None |
+| Components | NewButton, NewMenu (popover), Kbd |
+
+#### Form: Guided create
+
+ID: `w-new-guided`
+
+![Form: Guided create](../../../public/specs/okr/pages/w-new-guided.png)
+
+Layout: [`w-new-guided`](../../../docs/screens/wireframes/w-new-guided.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-new-guided.png) · F23 Create
+
+| Region | Specification |
+| --- | --- |
+| Purpose | Write an objective with its key results and work in five steps, with checks and suggestions (F23, AC105, AC106). |
+| Header | Form header: context line (level · Guided · page) and title; back, next, full screen and close buttons |
+| Summary | None |
+| Toolbar | None; the page behind keeps its toolbar |
+| Content | Stepper Supports · Outcome · Key results · Work · Review. Shown at Key results: key results written so far (metric, baseline → target, cadence, owner), Add a key result, Suggested by Ask Altely with Add per suggestion, Checks (count 2–5, a number on every key result, missing baselines). Footer Back · Save draft · Next. Key result, initiative and task use the same window with fewer steps |
+| Side panel | This is the side window (600 px) |
+| Components | SideWindow, Stepper, Field, QualityScore, Suggestion |
+
+#### Modal: From template
+
+ID: `w-new-template`
+
+![Modal: From template](../../../public/specs/okr/pages/w-new-template.png)
+
+Layout: [`w-new-template`](../../../docs/screens/wireframes/w-new-template.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-new-template.png) · F23 Create
+
+| Region | Specification |
+| --- | --- |
+| Purpose | Pick a template, fill its fields and see exactly what will be created (F23, AC107–AC109). |
+| Header | Modal header: context line (level · From template · page); close button |
+| Summary | None |
+| Toolbar | Level switch Objective · Key result · Initiative · Task · Search · Function · Source (Company, Altely, Mine) · count, all on one line |
+| Content | Template cards (function, name, what it holds, times used) in two columns; preview on the right: source and owner, use and average score, fill-in fields (here Region), What will be created as a tree with a tick per item. Footer: what will be created as drafts, Cancel, Use template (opens the Guided window at Review) |
+| Side panel | This is the large modal (1120 px) |
+| Components | Modal (large), SegmentedControl, FilterBar, Card, Field, TreeChecklist |
 
 #### Strategy › Alignment
 
@@ -344,7 +404,7 @@ Layout: [`w-cycle-planning`](../../../docs/screens/wireframes/w-cycle-planning.h
 | Purpose | The next period's board: drafts go to review, are approved or sent back, and admins publish. |
 | Header | Period picker · Team picker · Publish approved (primary) |
 | Summary | None |
-| Toolbar | Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter · Show (default Objectives · Key results) · count |
+| Toolbar | Section switch Planning / Session / Close / Trash (left) · Search · Filter · Show (default Objectives · Key results) · count |
 | Content | Board with columns Draft · In review · Approved · Published; one card per team objective |
 | Side panel | None |
 | Components | PageToolbar (section switch), ContentBox, KanbanBoard |
@@ -364,7 +424,7 @@ Layout: [`w-cycle-session`](../../../docs/screens/wireframes/w-cycle-session.htm
 | Purpose | A team's planning session: look back, ideas, vote, draft, confidence poll. |
 | Header | Period picker · Team picker · End session (primary) |
 | Summary | None |
-| Toolbar | Section switch Planning / Session / Close / Library / Trash (left) · Search |
+| Toolbar | Section switch Planning / Session / Close / Trash (left) · Search |
 | Content | Session steps and the ideas board with dot votes (3 each) |
 | Side panel | Participants (votes left) |
 | Components | PageToolbar (section switch), ContentBox, Stepper, IdeaCard |
@@ -384,30 +444,10 @@ Layout: [`w-cycle-close`](../../../docs/screens/wireframes/w-cycle-close.html) �
 | Purpose | Each objective gets its final score, a decision and what we learned. |
 | Header | Period picker · Team picker · Publish close (primary) |
 | Summary | None |
-| Toolbar | Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter · Show (default Objectives · Key results) · count |
+| Toolbar | Section switch Planning / Session / Close / Trash (left) · Search · Filter · Show (default Objectives · Key results) · count |
 | Content | Close table: objective, final score, decision (Done · Carry over · Drop), what we learned |
 | Side panel | None |
 | Components | PageToolbar (section switch), ContentBox, DataTable |
-
-#### Execution › Cycle › Library
-
-ID: `w-cycle-library`
-
-![Execution › Cycle › Library](../../../public/specs/okr/pages/w-cycle-library.png)
-
-Layout: [`w-cycle-library`](../../../docs/screens/wireframes/w-cycle-library.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
-
-[Full size](https://altely.com/specs/okr/pages/w-cycle-library.png) · Canvas board [PW-cycle-library](https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u)
-
-| Region | Specification |
-| --- | --- |
-| Purpose | OKR templates by function and priority type. |
-| Header | Period picker · Team picker · New template (primary) |
-| Summary | None |
-| Toolbar | Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter · view switch Cards / Table · Display |
-| Content | Template cards (function, name, key results, use count) |
-| Side panel | None |
-| Components | PageToolbar (section switch, view switch), ContentBox, CardGrid |
 
 #### Execution › Cycle › Trash
 
@@ -424,7 +464,7 @@ Layout: [`w-cycle-trash`](../../../docs/screens/wireframes/w-cycle-trash.html) �
 | Purpose | Deleted objectives, kept for 30 days. |
 | Header | Period picker · Team picker |
 | Summary | None |
-| Toolbar | Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter |
+| Toolbar | Section switch Planning / Session / Close / Trash (left) · Search · Filter |
 | Content | Deleted objectives with who, when, days left and Restore |
 | Side panel | None |
 | Components | PageToolbar (section switch), ContentBox, DataTable |
@@ -772,10 +812,30 @@ Layout: [`w-settings-okrs-cycle`](../../../docs/screens/wireframes/w-settings-ok
 | Purpose | The weekly check-in day, the period length and the cycle calendar. |
 | Header | Save (primary) |
 | Summary | None |
-| Toolbar | Section switch Cycle / Import (left) · Search |
+| Toolbar | Section switch Cycle / Templates / Import (left) · Search |
 | Content | Rhythm form · Cycle calendar (13 weeks) |
 | Side panel | None |
 | Components | PageToolbar (section switch), ContentBox, Field |
+
+#### Settings › OKRs › Templates
+
+ID: `w-settings-okrs-templates`
+
+![Settings › OKRs › Templates](../../../public/specs/okr/pages/w-settings-okrs-templates.png)
+
+Layout: [`w-settings-okrs-templates`](../../../docs/screens/wireframes/w-settings-okrs-templates.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-settings-okrs-templates.png) · F17 OKR library and templates · F23 Create
+
+| Region | Specification |
+| --- | --- |
+| Purpose | Write, edit and publish templates for every level: objectives (with their key results, initiatives and tasks), key results, initiatives and tasks (F17, F23). Picking a template happens in the New menu. |
+| Header | New template (primary) |
+| Summary | None |
+| Toolbar | Section switch Cycle · Templates · Import (left) · Search · Filter · Show (default all levels) · view switch Cards · Table · Display |
+| Content | Template cards: level label, function, status (Draft shown), times used, name, what it holds; Use template opens the From template modal on that template; Edit for owners and admins |
+| Side panel | None |
+| Components | PageToolbar (section switch, view switch), ShowLevels, ContentBox, CardGrid |
 
 #### Settings › OKRs › Import
 
@@ -792,7 +852,7 @@ Layout: [`w-settings-okrs-import`](../../../docs/screens/wireframes/w-settings-o
 | Purpose | Bring OKRs in from a CSV file or another tool, as drafts in the planning period. |
 | Header | Import (primary) |
 | Summary | None |
-| Toolbar | Section switch Cycle / Import (left) · Search |
+| Toolbar | Section switch Cycle / Templates / Import (left) · Search |
 | Content | Upload area · column mapping table · row errors |
 | Side panel | None |
 | Components | PageToolbar (section switch), ContentBox, Field |

@@ -119,6 +119,11 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>Ours, Contributing or All; tasks done by our members on other teams' work included</td>
 </tr>
 <tr>
+<td>Settings › OKRs › Templates</td>
+<td>Objectives · Key results · Initiatives · Tasks</td>
+<td>The level of each template; cards carry the level label</td>
+</tr>
+<tr>
 <td>Home (Company, My team, Me) · key results box</td>
 <td>Objectives · Key results</td>
 <td>Scoped to the tab; F21</td>
@@ -131,11 +136,11 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Delete always asks first</strong> (ConfirmDelete): it names what goes, what goes with it, and whether it can be restored from Trash. Then the toast offers Undo.</li>
 <li><strong>Undo</strong> is offered on every write that can be taken back. Sends that cannot be taken back (publishing a cycle with its notifications, the kickoff email, a Slack or Teams share, an email digest) confirm first instead and offer no Undo.</li>
 <li><strong>Keyboard and focus:</strong> every control shows the same visible focus ring (2 px accent outline, 2 px offset). Every drag has a keyboard path: in Kanban, Space picks a card up, arrows move it, Space drops and Escape cancels; in Timeline, a focused bar's dates move with the arrow keys (Shift for a week).</li>
-<li><strong>Sizes come from tokens only:</strong> side window <code>--size-drawer</code> 600 px, modal <code>--size-modal</code> 560 px, side panel <code>--size-sidebar</code> 360 px.</li>
+<li><strong>Sizes come from tokens only:</strong> side window <code>--size-drawer</code> 600 px, modal <code>--size-modal</code> 560 px, large modal --size-modal-lg 1120 px (template picker, F23), side panel <code>--size-sidebar</code> 360 px.</li>
 </ul>
 <h4 id="names-used-in-screen-specs">Names used in screen specs</h4>
 <p>Screen specs may name these parts; each is one shared component, not a new one: NeedsYouCard (Home header card, F21) · Sparkline (small trend line in an answer tile) · HelpRequestCard (one help request with its actions) · FeedItem (one line of What changed or an update) · TeamChip (team name pill) · QuickAdd (one-line add row in a list) · PersonPicker, TeamPicker and PersonOrTeamPicker (the searchable Select in its person, team or both modes) · DateField (Field with a date picker) · SideWindow (= DetailDrawer) · CommentThread (the Discussion tab) · SuggestedEdit (a suggestion card in Discussion) · ShowLevels (the Show switch).</p>
-<p>The page toolbar is not used on dashboards and other pages that are not level lists: Reports, Session, Library, Trash, Inbox and Settings. Home tabs and the team page Overview put Search and Show inside their key results box (F21).</p>
+<p>The page toolbar is not used on dashboards and other pages that are not level lists: Reports, Session, Trash, Inbox and Settings. Home tabs and the team page Overview put Search and Show inside their key results box (F21).</p>
 <h2 id="components-used-by-the-okr-pages">Components used by the OKR pages</h2>
 <table>
 <thead>

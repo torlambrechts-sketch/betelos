@@ -149,6 +149,21 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>Start of What changed on Home (F21)</td>
 </tr>
 <tr>
+<td><code>templates</code></td>
+<td>id, level (objective, key result, initiative, task), name, function, priority type, description, fields (name, label, default, required), status (Draft, Published, Retired), owner, co-authors, source (company, Altely, person), created from (object type and id)</td>
+<td>Company templates are published by admins (F17); a person's own drafts are theirs. Tracked</td>
+</tr>
+<tr>
+<td><code>template_items</code></td>
+<td>id, template, parent item, level, order, title, description, metric type, direction, unit, suggested target</td>
+<td>The tree a template creates; titles and descriptions may hold [field] placeholders</td>
+</tr>
+<tr>
+<td><code>template_uses</code></td>
+<td>template, person, created object type and id, field values, used at</td>
+<td>Times used, average final score and Recent templates in the New menu. objectives, key_results, initiatives and tasks get template_id</td>
+</tr>
+<tr>
 <td><code>events</code></td>
 <td>id, actor, occurred at, object type, object id, field, value before, value after, source, section</td>
 <td>Append-only. A reason given by a person is stored on its own row (check-in, change request, override) and the event points to it</td>

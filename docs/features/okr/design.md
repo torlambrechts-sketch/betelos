@@ -28,6 +28,9 @@ The tables below are the OKR module as built, by their real names in `db/schema/
 | `retros`, `published_reviews` | scope, period, kind (mid, close), text, scores, decisions | Reviews and retrospectives (F10) |
 | `period_snapshots` | period, kind (start, close), data | Frozen copies for Compare and reports |
 | `home_visits` | person, tab (company, team, me), last seen at | Start of What changed on Home (F21) |
+| `templates` | id, level (objective, key result, initiative, task), name, function, priority type, description, fields (name, label, default, required), status (Draft, Published, Retired), owner, co-authors, source (company, Altely, person), created from (object type and id) | Company templates are published by admins (F17); a person's own drafts are theirs. Tracked |
+| `template_items` | id, template, parent item, level, order, title, description, metric type, direction, unit, suggested target | The tree a template creates; titles and descriptions may hold \[field\] placeholders |
+| `template_uses` | template, person, created object type and id, field values, used at | Times used, average final score and Recent templates in the New menu. objectives, key\_results, initiatives and tasks get template\_id |
 | `events` | id, actor, occurred at, object type, object id, field, value before, value after, source, section | Append-only. A reason given by a person is stored on its own row (check-in, change request, override) and the event points to it |
 
 ## Progress formulas

@@ -110,7 +110,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tbody>
 </table>
 <h2 id="features">Features</h2>
-<p>Twenty-two features (F1–F22) make up the OKR module. Each spec gives the purpose, the behaviour, the rules, the edge cases and how a team collaborates on it (status, sharing, working together and team planning); the calculations are in <em>Data model and rules</em> and the testable statements in <em>Acceptance criteria</em>.</p>
+<p>Twenty-three features (F1–F23) make up the OKR module. Each spec gives the purpose, the behaviour, the rules, the edge cases and how a team collaborates on it (status, sharing, working together and team planning); the calculations are in <em>Data model and rules</em> and the testable statements in <em>Acceptance criteria</em>.</p>
 <p><strong>Terms used everywhere in this spec and in the app:</strong> <em>cycle</em> is the OKR period people see (the table is <code>periods</code>; user text never says period or quarter for it); <em>team</em> is a unit of type team, and <em>unit</em> means any level of the organisation (company, department, team); <em>help request</em> is the one word for asking another person or team for help (no dependencies or asks); <em>collaborator</em> is a person who joined a task; <em>contributor</em> is a person or team sharing a key result; <em>contributing team</em> is a team helping on another team's initiative; <em>key result</em> is written out in text, KR only in tight tables; <em>organisation</em> in prose, Organization only as the Settings tab name.</p>
 <p><strong>Old page codes and names:</strong> some feature texts still use page codes (P1–P14) or older names. Each maps to a screen ID:</p>
 <table>
@@ -163,7 +163,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>P12 OKR library; OKRs › OKR library</td>
-<td>Execution › Cycle › Library (w-cycle-library)</td>
+<td>Settings › OKRs › Templates (w-settings-okrs-templates)</td>
 </tr>
 <tr>
 <td>P13 Settings › OKRs; Settings › OKRs › Approvals and permissions</td>
@@ -191,8 +191,8 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<p>A view offered in a view switch without its own wireframe (for example Kanban on Initiatives or Follow-up, Table on Library, Cards on All teams, Kanban and Timeline on a team's Work) is the shared view component showing that page's items and toolbar.</p>
-<p>The features follow the app menu: each main section below is a page tab in OKRs (or the place outside OKRs where the feature lives), and each feature sits under the page where it lives. Feature numbers F1–F22 stay the same, so references elsewhere in this document still hold.</p>
+<p>A view offered in a view switch without its own wireframe (for example Kanban on Initiatives or Follow-up, Table on Settings › OKRs › Templates, Cards on All teams, Kanban and Timeline on a team's Work) is the shared view component showing that page's items and toolbar.</p>
+<p>The features follow the app menu: each main section below is a page tab in OKRs (or the place outside OKRs where the feature lives), and each feature sits under the page where it lives. Feature numbers F1–F23 stay the same, so references elsewhere in this document still hold.</p>
 <p>Collaboration on every feature follows <a href="/specs/hub/platform/collaboration.html">the collaboration model</a>.</p>
 <h3 id="strategy--company-okrs">Strategy › Company OKRs</h3>
 <p>The landing page of the OKRs module (P1): the summary strip, then company objectives as expandable rows. Features: F7.</p>
@@ -222,8 +222,66 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <p>Kanban and Timeline on this page, editing values on the map, and custom map layouts.</p>
 <p><img alt="Strategy › Company OKRs · Map" src="/specs/okr/pages/w-strategy-company-map.png" /></p>
 <p>Layout: <a href="/specs/hub/screens/wireframes/w-strategy-company-map.html"><code>w-strategy-company-map</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
-<h4 id="f7-progress-status-and-confidence">F7 Progress, status and confidence</h4>
+<h4 id="f23-create-one-new-button-guided-and-from-template">F23 Create: one New button, guided and from template</h4>
 <h5 id="purpose-and-behaviour-1">Purpose and behaviour</h5>
+<p><strong>Purpose:</strong> create an objective, key result, initiative or task from where you are, in the way that suits you: blank, guided or from a template. Decided 12 Dec 2026 with the board.</p>
+<ul>
+<li><strong>One shared button (NewButton and NewMenu):</strong> the primary header button on Strategy › Company OKRs reads "New" with a caret. The menu has two parts: on the left the level (Objective, Key result, Initiative, Task), each saying where it will go; on the right the way for that level: Blank, Guided, From template (with the number of templates), the three templates the person used last, and Browse all templates. Other pages keep their own primary button for now and reuse the same component when they move over.</li>
+<li><strong>Context default:</strong> with a row or card selected (Overview, Rows, Cards, Columns), the menu opens on the level below it with that item as parent ("Task under Partner-sourced pipeline"). With nothing selected it opens on Objective under the company. A key result, initiative or task needs a parent; the form asks for one when there is none.</li>
+<li><strong>Keyboard:</strong> N opens the menu when focus is not in a field; arrows move; B, G and T pick the way; Escape closes.</li>
+<li><strong>Blank</strong> opens the existing form for that level in the side window.</li>
+<li><strong>Guided</strong> opens the side window with a stepper. Objective: Supports · Outcome · Key results · Work · Review. Key result: Measure · Target · Work · Review. Initiative: What it moves · Teams · Tasks · Review. Task: Details · Review. Each step shows the F8 quality checks. Ask Altely suggests key results, initiatives and tasks from the objective and earlier periods; Add puts one in the list as an unsaved item. Save draft saves everything so far as drafts; Back and Next keep what was typed.</li>
+<li><strong>From template</strong> opens the large modal (<code>--size-modal-lg</code>, 1120 px). One line holds the level switch, Search, Function, Source (Company, Altely, Mine) and the count. Cards sit in two columns; the preview on the right shows source, owner, times used and average final score, the template's fill-in fields, and What will be created as a tree with a tick per item. Use template opens the Guided window at Review, filled in; nothing is saved until the person saves. Owners, baselines and dates stay blank.</li>
+<li><strong>Fill-in fields:</strong> a template can define fields (for example Region, Product, Market), each with a name, a label, an optional default and whether it is required. A field is written as [name] in any title or description of the template; the picker asks for each value once and fills it everywhere in the preview and the created items. An empty required field keeps Use template disabled.</li>
+<li><strong>Save as template:</strong> the ⋯ menu of every objective, key result, initiative and task has Save as template. It copies the item and everything under it (titles, descriptions, metric types, directions, units, targets as suggestions, initiatives and tasks) into a Draft template owned by that person, without owners, baselines, values, check-ins, comments or dates, and opens it in Settings › OKRs › Templates, where words can be turned into fill-in fields.</li>
+<li><strong>Rights:</strong> creating follows F13 for the level and the parent. A level the person may not create is greyed in the menu with the reason, and the server refuses it anyway. Save as template needs view rights on the item; publishing a company template stays with admins (F17).</li>
+</ul>
+<h5 id="rules">Rules</h5>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A lower-level template used under a parent</td>
+<td>A key result template needs an objective; an initiative template a key result or none; a task template an initiative or a key result. The parent comes from the context or is picked at Review</td>
+</tr>
+<tr>
+<td>Template changed after use</td>
+<td>Items already created keep their text; times used and average score count only items created from the template</td>
+</tr>
+<tr>
+<td>Template retired</td>
+<td>It leaves the picker and Recent; items created from it keep the link for reporting</td>
+</tr>
+<tr>
+<td>Field never used in the text</td>
+<td>Warned in the template editor and not asked in the picker</td>
+</tr>
+<tr>
+<td>Undo</td>
+<td>A create from any way is one write with a toast and Undo that removes everything it created and the template use</td>
+</tr>
+</tbody>
+</table>
+<h5 id="where-it-lives-screens-and-flows-1">Where it lives, screens and flows</h5>
+<ul>
+<li><strong>Navigation:</strong> the New button on Strategy › Company OKRs; templates are written and published in Settings › OKRs › Templates (F17)</li>
+<li><strong>Screens:</strong> New menu (w-new-menu), Form: Guided create (w-new-guided), Modal: From template (w-new-template), Settings › OKRs › Templates (w-settings-okrs-templates)</li>
+<li><strong>Data:</strong> <code>templates</code> gains level and fields; new <code>template_items</code> and <code>template_uses</code>; <code>objectives</code>, <code>key_results</code>, <code>initiatives</code> and <code>tasks</code> get <code>template_id</code></li>
+<li><strong>Reuse:</strong> NewButton and NewMenu are shared components in <code>components/betelos</code>; Blank reuses the existing forms; Guided is one SideWindow with a Stepper; the picker is Modal (large) with FilterBar and Card; the Templates page is the shared ListBox</li>
+<li><strong>Flows:</strong> UF2 (Start from template opens this picker)</li>
+</ul>
+<h5 id="not-now-1">Not now</h5>
+<p>The New button on other pages (Execution, team pages, Initiatives, Follow-up, Home), new planning-session template packs beyond F17, and AI-generated templates.</p>
+<ul>
+<li><strong>Acceptance criteria:</strong> AC102–AC111</li>
+</ul>
+<h4 id="f7-progress-status-and-confidence">F7 Progress, status and confidence</h4>
+<h5 id="purpose-and-behaviour-2">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> one honest signal per OKR that everyone reads the same way.</p>
 <ul>
 <li><strong>Progress</strong> (0–100%) comes from the KR value against baseline and target; objective progress is the weighted average of its KRs (formulas in <em>Data model and rules</em>).</li>
@@ -264,14 +322,14 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-1">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-2">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> every OKR row and side window; overview box on P1</li>
 <li><strong>Screens:</strong> Status override, Confidence history and spread, List as a board</li>
 <li><strong>Flows:</strong> UF4</li>
 <li><strong>Acceptance criteria:</strong> AC7, AC8, AC9, AC31–AC33</li>
 </ul>
-<h5 id="not-now-1">Not now</h5>
+<h5 id="not-now-2">Not now</h5>
 <p>Custom status sets, a status formula per key result, and confidence averaged into progress.</p>
 <h3 id="execution">Execution</h3>
 <p>The outliner of all OKRs (P2), the objective and key result side windows (P7, P8) and their forms. Features: F2, F3, F4, F8.</p>
@@ -337,7 +395,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <p><img alt="Execution · Columns view" src="/specs/okr/pages/w-execution-columns.png" /></p>
 <p>Layout: <a href="/specs/hub/screens/wireframes/w-execution-columns.html"><code>w-execution-columns</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
 <h4 id="f2-objectives">F2 Objectives</h4>
-<h5 id="purpose-and-behaviour-2">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-3">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> a qualitative, motivating statement of what to achieve this cycle.</p>
 <table>
 <thead>
@@ -452,17 +510,17 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-2">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-3">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Strategy › Company OKRs (P1), Execution (P2), objective side window (P7), Team › OKRs (P9)</li>
 <li><strong>Screens:</strong> P1 Overview, P2 List, P7 Objective side window, New objective form, List views (Cards, Kanban, Timeline, Columns)</li>
 <li><strong>Flows:</strong> UF2, UF3, UF10</li>
 <li><strong>Acceptance criteria:</strong> AC2, AC16, AC21, AC26–AC30</li>
 </ul>
-<h5 id="not-now-2">Not now</h5>
+<h5 id="not-now-3">Not now</h5>
 <p>Dependencies between objectives, OKR scores used in performance reviews, and objectives owned by several units.</p>
 <h4 id="f3-key-results">F3 Key results</h4>
-<h5 id="purpose-and-behaviour-3">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-4">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> the measurable outcomes that prove the objective is met.</p>
 <table>
 <thead>
@@ -584,17 +642,17 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-3">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-4">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> key result side window (P8), opened from any list; check-ins (P4); Home (P10)</li>
 <li><strong>Screens:</strong> P8 Key result side window, New key result form</li>
 <li><strong>Flows:</strong> UF2, UF4</li>
 <li><strong>Acceptance criteria:</strong> AC3, AC4, AC22</li>
 </ul>
-<h5 id="not-now-3">Not now</h5>
+<h5 id="not-now-4">Not now</h5>
 <p>Formula key results that combine several metrics, and progress from tasks or issues.</p>
 <h4 id="f4-initiatives-and-linked-work">F4 Initiatives and linked work</h4>
-<h5 id="purpose-and-behaviour-4">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-5">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> connect outcomes to the effort that should move them.</p>
 <ul>
 <li>Initiatives are the existing Altely Strategy object; a key result links to one or more initiatives, and an initiative can serve several key results.</li>
@@ -634,7 +692,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-4">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-5">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> key result side window › Work tab; Strategy › Initiatives; Work module</li>
 <li><strong>Screens:</strong> New key result form (linked initiative), Capacity vs planned work</li>
@@ -645,10 +703,10 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><code>initiatives</code>, <code>kr_initiatives</code>, <code>initiative_teams</code> and <code>initiative_updates</code> in <em>Data model and rules</em>. Task counts are calculated from <code>tasks</code> (F19).</li>
 <li><strong>Acceptance criteria:</strong> AC58, AC89</li>
 </ul>
-<h5 id="not-now-4">Not now</h5>
+<h5 id="not-now-5">Not now</h5>
 <p>Budgets, Gantt dependencies between initiatives, workspaces and sprints, and timesheets (planned and spent hours show only where an integration provides them).</p>
 <h4 id="f19-tasks-and-collaboration">F19 Tasks and collaboration</h4>
-<h5 id="purpose-and-behaviour-5">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-6">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> one chain from outcome to work, Objective → Key result → Initiative → Task, built around the team: asking for help, sharing work, comments and doing work together. Decided 11 Dec 2026 (assessment: Altely: OKRs, initiatives and tasks).</p>
 <ul>
 <li><strong>Task:</strong> a light object with title, owner, collaborators, due date (optional) and status (To do, Doing, Blocked, Done). It has exactly one parent: an initiative, or a key result for small actions. The server and the database refuse a task without one.</li>
@@ -701,16 +759,16 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-5">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-6">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> the Show switch on every list page; initiative side window › Tasks tab; key result side window › Work tab; Home › Me › My work; Home › My team › Help wanted; Follow-up.</li>
 <li><strong>Screens:</strong> Execution · Show all levels (w-exec-tasks), Initiative side window · Tasks tab (w-side-initiative-tasks), Form: Ask for help (w-form-help), Help wanted and Who is on what on Home › My team (w-home-team), My work on Home › Me (w-home-me), both in the F21 layout. All built from the shared components.</li>
 <li><strong>Acceptance criteria: AC57–AC61, AC63–AC68, AC88, AC92</strong></li>
 </ul>
-<h5 id="not-now-5">Not now</h5>
+<h5 id="not-now-6">Not now</h5>
 <p>Sprints, story points, timesheets, custom statuses, task dependencies, sub-tasks, recurring tasks, real-time co-editing, team chat rooms, a skills directory, and Jira, Linear or Asana sync.</p>
 <h4 id="f20-teams">F20 Teams</h4>
-<h5 id="purpose-and-behaviour-6">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-7">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> a place for each team: its OKRs, its work, the help it gives and gets, and its people, built for collaboration between teams. Decided 12 Dec 2026 after a board review.</p>
 <ul>
 <li><strong>Teams in the rail</strong>, between Execution and Follow-up: All teams lists every team; each team has a page with the tabs Overview, OKRs, Work, Help wanted and Members. Home › My team opens your home team's page, with a team picker in the header if you are in several teams. Settings › Organization › Teams stays for admin work.</li>
@@ -757,16 +815,16 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-6">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-7">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Teams in the rail (All teams; team page: Overview, OKRs, Work, Help wanted, Members); Home › My team opens your team's page; initiative side window Overview shows contributing teams.</li>
 <li><strong>Screens:</strong> Teams › All teams (w-teams-all), Team page · Overview (w-team-overview), Team page · OKRs (w-team-okrs), Team page · Work (w-team-work), Team page · Help wanted (w-team-help), Team page · Members (w-team-members), Team page · Team check-in (w-team-checkin), Initiative side window · Overview with contributing teams (w-side-initiative-teams).</li>
 <li><strong>Acceptance criteria:</strong> AC69–AC77, AC79, AC93</li>
 </ul>
-<h5 id="not-now-6">Not now</h5>
+<h5 id="not-now-7">Not now</h5>
 <p>Team charter and working agreements, meeting rhythm, team chat, capacity planning, several owning teams on one initiative.</p>
 <h4 id="f21-home-action-first">F21 Home: action first</h4>
-<h5 id="purpose-and-behaviour-7">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-8">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> open with what needs me, then show how things are going and what changed, on one shared Home template (chosen by the board from five layouts, 12 Dec 2026).</p>
 <ul>
 <li><strong>One template on every Home tab and the team page Overview:</strong> PageHeader → PageTabs → Needs you card → three answer tiles → main column (two thirds) and side column (one third). Company, My team (the team page, F20) and Me each fill it at their level.</li>
@@ -811,15 +869,15 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-7">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-8">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Home › Company, Home › My team (opens the team page), Home › Me; Teams › team page › Overview.</li>
 <li><strong>Screens:</strong> Home › Company (w-home-company), Home › My team (w-home-team), Home › Me (w-home-me), Team page · Overview (w-team-overview). New shared parts: NeedsYouCard, Sparkline, and the Home template.</li>
 </ul>
-<h5 id="not-now-7">Not now</h5>
+<h5 id="not-now-8">Not now</h5>
 <p>Personal layout editing (moving or hiding boxes), a written weekly brief from Ask Altely at the top of Home, and a full-width team scoreboard.</p>
 <h4 id="f8-quality-checker-and-ai-assistance">F8 Quality checker and AI assistance</h4>
-<h5 id="purpose-and-behaviour-8">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-9">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> help people write good OKRs and save time on reporting, without writing the OKRs for them.</p>
 <ul>
 <li><strong>Rule-based checks (wave 1),</strong> shown as hints while typing and as a score A–D on the draft:</li>
@@ -865,19 +923,19 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-8">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-9">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> objective and key result forms; planning session (P14); reviews (P5)</li>
 <li><strong>Screens:</strong> New objective form (quality score), Write key results in the session</li>
 <li><strong>Flows:</strong> UF2, UF11</li>
 <li><strong>Acceptance criteria:</strong> AC11</li>
 </ul>
-<h5 id="not-now-8">Not now</h5>
+<h5 id="not-now-9">Not now</h5>
 <p>Whole OKR sets written by AI without a person's review, and automatic approval.</p>
 <h3 id="strategy--alignment">Strategy › Alignment</h3>
 <p>The matrix and tree from strategic priorities to team objectives (P3). Features: F5.</p>
 <h4 id="f5-alignment-and-dependencies">F5 Alignment and dependencies</h4>
-<h5 id="purpose-and-behaviour-9">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-10">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> show how every OKR supports the strategy, and make cross-team needs explicit.</p>
 <ul>
 <li><strong>Supports link:</strong> team and department objectives link to a company objective, a strategic priority or a must-win battle. Links are many-to-many.</li>
@@ -918,19 +976,19 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-9">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-10">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Strategy › Alignment (P3) with Matrix and Tree views; planning board (P11)</li>
 <li><strong>Screens:</strong> Strategy › Alignment (w-strategy-alignment), Form: Ask for help (w-form-help)</li>
 <li><strong>Flows:</strong> UF6</li>
 <li><strong>Acceptance criteria:</strong> AC10</li>
 </ul>
-<h5 id="not-now-9">Not now</h5>
+<h5 id="not-now-10">Not now</h5>
 <p>Team OKRs generated automatically from company OKRs, and weighted alignment scores.</p>
 <h3 id="home--me-check-ins">Home › Me (check-ins)</h3>
 <p>The weekly check-in form for every due key result (P4). Features: F6.</p>
 <h4 id="f6-weekly-check-ins">F6 Weekly check-ins</h4>
-<h5 id="purpose-and-behaviour-10">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-11">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> keep the feedback loop short, so goals keep working.</p>
 <ul>
 <li>Check-in day is set per organisation (default Friday). Key results due show on Home, on P4 and in the Friday reminder.</li>
@@ -974,19 +1032,19 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-10">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-11">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Home › Me (check-ins) (P4); Home (P10); Team › Rhythm › weekly check-in mode</li>
 <li><strong>Screens:</strong> P4 Friday check-in, Team check-in mode, Check-in rate by team and week</li>
 <li><strong>Flows:</strong> UF4</li>
 <li><strong>Acceptance criteria:</strong> AC5, AC6, AC18</li>
 </ul>
-<h5 id="not-now-10">Not now</h5>
+<h5 id="not-now-11">Not now</h5>
 <p>Check-ins by voice, and check-ins from Slack or Teams before wave 2.</p>
 <h3 id="execution--cycle--planning">Execution › Cycle › Planning</h3>
 <p>The planning board (P11) and the team planning session (P14). Features: F9.</p>
 <h4 id="f9-planning-and-approval">F9 Planning and approval</h4>
-<h5 id="purpose-and-behaviour-11">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-12">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> a short, structured planning week that ends with a published, linked set of OKRs.</p>
 <ul>
 <li>Planning board (P11) shows every unit as a column with its OKR set and a state: <strong>Draft → In review → Approved → Published</strong>.</li>
@@ -1027,19 +1085,19 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-11">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-12">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Execution › Cycle › Planning board (P11); Team › Start planning session (P14)</li>
 <li><strong>Screens:</strong> P11 Cycle planning board, P14 Team planning session, Write key results in the session, Capacity vs planned work</li>
 <li><strong>Flows:</strong> UF3, UF11</li>
 <li><strong>Acceptance criteria:</strong> AC23, AC25, AC49–AC51, AC54</li>
 </ul>
-<h5 id="not-now-11">Not now</h5>
+<h5 id="not-now-12">Not now</h5>
 <p>Approval chains with more than one approver, and budget approval.</p>
 <h3 id="execution--cycle--close">Execution › Cycle › Close</h3>
 <p>Mid-cycle review and close (P5). Features: F10.</p>
 <h4 id="f10-reviews-mid-cycle-close-and-retrospective">F10 Reviews: mid-cycle, close and retrospective</h4>
-<h5 id="purpose-and-behaviour-12">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-13">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> adapt in the middle, learn at the end.</p>
 <ul>
 <li><strong>Mid-cycle review</strong> (default week 6 of 13): auto-drafted page with progress vs expected for each OKR, confidence trend, at-risk list, declined help requests and stale KRs (no check-in in 14 days).</li>
@@ -1080,19 +1138,19 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-12">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-13">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Execution › Cycle › Close (P5); added to Meetings agendas and the board pack</li>
 <li><strong>Screens:</strong> P5 Mid-cycle review, P5 Close, Target change request, Confidence accuracy</li>
 <li><strong>Flows:</strong> UF5, UF7, UF8</li>
 <li><strong>Acceptance criteria:</strong> AC12, AC13, AC55, AC56</li>
 </ul>
-<h5 id="not-now-12">Not now</h5>
+<h5 id="not-now-13">Not now</h5>
 <p>Feedback on people and performance ratings.</p>
 <h3 id="reports">Reports</h3>
 <p>Cycle overview, trends and compare (P6). Features: F11.</p>
 <h4 id="f11-dashboards-and-reports">F11 Dashboards and reports</h4>
-<h5 id="purpose-and-behaviour-13">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-14">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> answer the leadership questions without a spreadsheet.</p>
 <table>
 <thead>
@@ -1180,23 +1238,23 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-13">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-14">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Reports (P6) with a report picker; overview boxes on P1 and P9</li>
 <li><strong>Screens:</strong> P6 Reports, Progress trend, Cycle comparison, What changed between two dates</li>
 <li><strong>Flows:</strong> UF9</li>
 <li><strong>Acceptance criteria:</strong> AC24</li>
 </ul>
-<h5 id="not-now-13">Not now</h5>
+<h5 id="not-now-14">Not now</h5>
 <p>A custom report builder with formulas, and scheduled exports to BI tools.</p>
-<h3 id="execution--cycle--library">Execution › Cycle › Library</h3>
-<p>OKR templates by function and priority type (P12). Features: F17.</p>
+<h3 id="settings--okrs--templates">Settings › OKRs › Templates</h3>
+<p>Templates for every level, written and published here and picked from the New menu (P12). Features: F17, F23.</p>
 <h4 id="f17-okr-library-and-templates">F17 OKR library and templates</h4>
-<h5 id="purpose-and-behaviour-14">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-15">Purpose and behaviour</h5>
 <ul>
 <li>Templates by function (sales, product, engineering, customer success, people, finance, operations) and by priority type (grow revenue, enter a market, improve retention, ISO certification).</li>
-<li>Each template holds an objective, 3–4 key results with suggested metrics (baselines blank) and suggested initiatives.</li>
-<li>Company templates: anyone can draft, admins publish, in the central Templates library.</li>
+<li>Templates exist at four levels (F23): an objective with its key results, initiatives and tasks; a key result with its initiatives; an initiative with its tasks; a task. Metrics are suggested and baselines stay blank. A template can define fill-in fields such as [region].</li>
+<li>Company templates: anyone can draft, admins publish, in Settings › OKRs › Templates. Anyone can turn an item into a draft template with Save as template (F23).</li>
 </ul>
 <h5 id="collaboration-status-sharing-and-team-planning-13"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
@@ -1229,13 +1287,13 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-14">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-15">Where it lives, screens and flows</h5>
 <ul>
-<li><strong>Navigation:</strong> OKRs › OKR library (P12); “Start from template” in forms and the planning session</li>
-<li><strong>Screens:</strong> P12 OKR library</li>
+<li><strong>Navigation:</strong> Settings › OKRs › Templates (P12); the New menu (F23) and the planning session</li>
+<li><strong>Screens:</strong> Settings › OKRs › Templates (w-settings-okrs-templates)</li>
 <li><strong>Flows:</strong> UF2, UF11</li>
 </ul>
-<h5 id="not-now-14">Not now</h5>
+<h5 id="not-now-15">Not now</h5>
 <p>A public template marketplace and AI-generated templates.</p>
 <ul>
 <li><strong>Acceptance criteria:</strong> AC91</li>
@@ -1243,7 +1301,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h3 id="home--my-team">Home › My team</h3>
 <p>The OKRs tab on a team page (P9). Features: F16.</p>
 <h4 id="f16-health-metrics">F16 Health metrics</h4>
-<h5 id="purpose-and-behaviour-15">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-16">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> keep watching what must not break while the OKRs push for change (the OKR vs KPI separation).</p>
 <ul>
 <li>A unit can track up to 8 health metrics with a green/amber/red threshold (for example churn below 2%, uptime above 99.9%).</li>
@@ -1281,13 +1339,13 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-15">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-16">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Team › OKRs (P9); Friday check-in form (P4)</li>
 <li><strong>Screens:</strong> Health metrics panel, P9 Team › OKRs tab</li>
 <li><strong>Flows:</strong> UF4, UF11</li>
 </ul>
-<h5 id="not-now-15">Not now</h5>
+<h5 id="not-now-16">Not now</h5>
 <p>Metric import beyond the F15 connectors, and alert escalation chains.</p>
 <ul>
 <li><strong>Acceptance criteria:</strong> AC90</li>
@@ -1295,7 +1353,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h3 id="side-window-tabs">Side window tabs</h3>
 <p>The History and Discussion tabs on every objective and key result. Features: F14, F18.</p>
 <h4 id="f14-history-and-audit">F14 History and audit</h4>
-<h5 id="purpose-and-behaviour-16">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-17">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> answer "what changed, when, and who changed it" for any date range.</p>
 <ul>
 <li>Every create, edit, delete, check-in, status override, link change and approval writes an event: actor, time, object, field, value before, value after, source (web, Slack, API, AI-accepted) and reason where required.</li>
@@ -1335,17 +1393,17 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-16">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-17">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> History tab in each side window; Reports › Compare (P6)</li>
 <li><strong>Screens:</strong> History tab, What changed between two dates</li>
 <li><strong>Flows:</strong> UF5</li>
 <li><strong>Acceptance criteria:</strong> AC14</li>
 </ul>
-<h5 id="not-now-16">Not now</h5>
+<h5 id="not-now-17">Not now</h5>
 <p>Editing or deleting history, and restoring single fields beyond Undo and Trash.</p>
 <h4 id="f18-discussion-and-recognition">F18 Discussion and recognition</h4>
-<h5 id="purpose-and-behaviour-17">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-18">Purpose and behaviour</h5>
 <ul>
 <li>Comment threads on objectives, KRs and single check-ins; mentions notify; resolved threads collapse.</li>
 <li>Reactions on check-ins (a small set) to make progress visible without a meeting.</li>
@@ -1382,13 +1440,13 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-17">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-18">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Discussion tab in each side window; Team › OKRs feed (P9); inbox</li>
 <li><strong>Screens:</strong> Discussion and suggested edit, P7 Objective side window, P9 Team › OKRs tab</li>
 <li><strong>Acceptance criteria:</strong> AC21</li>
 </ul>
-<h5 id="not-now-17">Not now</h5>
+<h5 id="not-now-18">Not now</h5>
 <p>Real-time chat rooms and video.</p>
 <h3 id="inbox">Inbox</h3>
 <p>Notifications in the top bar, with email, Slack and Teams digests. Features: F12.</p>
@@ -1513,19 +1571,19 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-18">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-19">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> inbox in the top bar; Settings › Notifications; email, Slack and Teams</li>
 <li><strong>Screens:</strong> Inbox and Monday digest</li>
 <li><strong>Flows:</strong> UF4</li>
 <li><strong>Acceptance criteria:</strong> AC18</li>
 </ul>
-<h5 id="not-now-18">Not now</h5>
+<h5 id="not-now-19">Not now</h5>
 <p>SMS, and reminder schedules set per person.</p>
 <h3 id="settings--okrs">Settings › OKRs</h3>
 <p>Cycles, rules, scoring, check-ins and permissions (P13), plus Settings › Integrations. Features: F1, F13, F15.</p>
 <h4 id="f1-cycles">F1 Cycles</h4>
-<h5 id="purpose-and-behaviour-18">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-19">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> a shared time box for setting, tracking and closing OKRs.</p>
 <ul>
 <li>Default: quarterly cycles inside a yearly cycle. Admins can add custom lengths (4–26 weeks) and a separate annual cycle for company objectives.</li>
@@ -1540,7 +1598,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <ul>
 <li><strong>History:</strong> every change to the cycle's settings (check-in day, time zone, wording, thresholds, limits, rules) and every automatic step (moving a period to Closing, purging the trash) is logged with who or what did it, when, and the value before and after. Settings › OKRs › Cycle shows this History.</li>
 <li><strong>Snapshots:</strong> when a period becomes current, and when it closes, Altely stores a snapshot of its objectives and key results (owner, target, start value, weight, approval). Scope change since start (added, dropped, re-targeted) is measured against the start snapshot.</li>
-<li><strong>Overview:</strong> Execution › Cycle gets an Overview section first in its section switch (Overview · Planning · Session · Close · Library · Trash): the stage and days left, share on pace and scope change since start in the summary strip, a timeline from planning to close with today, a scope chart, and a readiness table per team for the current stage.</li>
+<li><strong>Overview:</strong> Execution › Cycle gets an Overview section first in its section switch (Overview · Planning · Session · Close · Trash): the stage and days left, share on pace and scope change since start in the summary strip, a timeline from planning to close with today, a scope chart, and a readiness table per team for the current stage.</li>
 <li><strong>Planning</strong> lists every team in scope, including teams with no drafts, and shows the planning deadline in the kicker. The coverage strip says how many planned objectives are not linked to a priority.</li>
 <li><strong>Session</strong> looks back at the current period while the next one is being planned (the last closed period only when there is no current one).</li>
 <li><strong>Close</strong> shows readiness for every team to admins and leads of top-level units. Starting the next period with objectives ungraded warns and lists them; the admin may proceed, and those teams can still grade in the closed period. Objectives carried over two or more times show the chain.</li>
@@ -1600,14 +1658,14 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-19">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-20">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Settings › OKRs (P13); cycle picker in the page header; planning board (P11)</li>
 <li><strong>Screens:</strong> Cycle setup, Settings › OKRs</li>
 <li><strong>Flows:</strong> UF1, UF3, UF8</li>
 <li><strong>Acceptance criteria:</strong> AC1, AC13, AC46–AC48, AC52, AC53</li>
 </ul>
-<h5 id="not-now-19">Not now</h5>
+<h5 id="not-now-20">Not now</h5>
 <p>Several overlapping cycles per team, and fiscal calendars other than the organisation's.</p>
 <h4 id="f13-permissions-and-visibility">F13 Permissions and visibility</h4>
 <h5 id="roles-and-rights">Roles and rights</h5>
@@ -1841,13 +1899,13 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-20">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-21">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Share in every side window; Settings › OKRs › Approvals and permissions</li>
 <li><strong>Screens:</strong> Share, Settings › OKRs</li>
 <li><strong>Acceptance criteria:</strong> AC15, AC24</li>
 </ul>
-<h5 id="not-now-20">Not now</h5>
+<h5 id="not-now-21">Not now</h5>
 <p>Custom roles, field-level permissions, and guests (wave 3).</p>
 <h4 id="f15-integrations">F15 Integrations</h4>
 <h5 id="integrations-by-wave">Integrations by wave</h5>
@@ -1931,14 +1989,14 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-21">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-22">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Settings › Integrations; Settings › OKRs › Import</li>
 <li><strong>Screens:</strong> Import</li>
 <li><strong>Flows:</strong> UF1</li>
 <li><strong>Acceptance criteria:</strong> AC17</li>
 </ul>
-<h5 id="not-now-21">Not now</h5>
+<h5 id="not-now-22">Not now</h5>
 <p>Two-way sync of tasks with Jira, Linear or Asana, and writing back to source systems.</p>
 <h2 id="user-flows">User flows</h2>
 <p>Eleven flows cover the whole cycle, from first import to the board report. Each step names the page and the result; the cycle diagram at the end of this section shows how they connect.</p>
@@ -2501,7 +2559,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>OKR-AC-91</td>
 <td>AC91</td>
 <td>F17</td>
-<td>WHEN someone starts an objective from a template, THE SYSTEM SHALL ensure that the form opens filled with the template's objective, key results with metrics and blank baselines, and suggested initiatives; nothing is saved until they save, and the template's times-used count goes up by one.</td>
+<td>WHEN someone starts an objective from a template, THE SYSTEM SHALL ensure that the Guided window opens at Review, filled with the template's objective, key results with metrics and blank baselines, and suggested initiatives; nothing is saved until they save, and the template's times-used count goes up by one.</td>
 </tr>
 <tr>
 <td>OKR-AC-92</td>
@@ -2562,6 +2620,66 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>AC101</td>
 <td>F22</td>
 <td>WHEN Map is open, THE SYSTEM SHALL ensure that each card shows a status colour bar, key result progress and confidence with their change since last week and trend lines; Expand lists its key results in the card; Depth, Colour and the Objectives · Teams switch change the map in place; notes and viewers show on the map.</td>
+</tr>
+<tr>
+<td>OKR-AC-102</td>
+<td>AC102</td>
+<td>F23</td>
+<td>WHEN someone opens New on Strategy › Company OKRs, THE SYSTEM SHALL ensure that the menu shows the four levels with where each goes and, for the chosen level, Blank, Guided and From template with the template count, the three most recent templates and Browse all templates; N opens it, arrows move, B, G and T pick the way, Escape closes.</td>
+</tr>
+<tr>
+<td>OKR-AC-103</td>
+<td>AC103</td>
+<td>F23</td>
+<td>WHEN a row or card is selected when New opens, THE SYSTEM SHALL ensure that the menu starts on the level below it with that item as parent (a key result gives Task under it, an objective gives Key result under it); with nothing selected it starts on Objective under the company.</td>
+</tr>
+<tr>
+<td>OKR-AC-104</td>
+<td>AC104</td>
+<td>F23</td>
+<td>WHEN the person may not create a level, THE SYSTEM SHALL ensure that that level is greyed in the menu with the reason, and the server refuses a create sent anyway (F13).</td>
+</tr>
+<tr>
+<td>OKR-AC-105</td>
+<td>AC105</td>
+<td>F23</td>
+<td>WHEN someone moves through Guided and clicks Save draft, THE SYSTEM SHALL ensure that everything written so far is saved as drafts with a toast and Undo; Back and Next never lose typed text; each step shows its checks live.</td>
+</tr>
+<tr>
+<td>OKR-AC-106</td>
+<td>AC106</td>
+<td>F23</td>
+<td>WHEN Ask Altely suggests a key result, initiative or task in Guided, THE SYSTEM SHALL ensure that Add puts it in the list as an unsaved item the person can edit or remove; nothing is saved until Save draft or Create.</td>
+</tr>
+<tr>
+<td>OKR-AC-107</td>
+<td>AC107</td>
+<td>F23</td>
+<td>WHEN someone picks a template and fills its fields, THE SYSTEM SHALL ensure that the preview replaces every [field] in titles and descriptions with the value; Use template stays disabled while a required field is empty.</td>
+</tr>
+<tr>
+<td>OKR-AC-108</td>
+<td>AC108</td>
+<td>F23</td>
+<td>WHEN someone clicks Use template, THE SYSTEM SHALL ensure that the Guided window opens at Review with the ticked items under the chosen parent and owners, baselines and dates blank; unticked items are left out; nothing is saved until they save; saving records a template use and adds one to times used.</td>
+</tr>
+<tr>
+<td>OKR-AC-109</td>
+<td>AC109</td>
+<td>F23</td>
+<td>WHEN the template picker opens, THE SYSTEM SHALL ensure that it is the 1120 px modal; the level switch, Search, Function, Source and the count sit on one line; the preview shows source, owner, times used, average final score and What will be created.</td>
+</tr>
+<tr>
+<td>OKR-AC-110</td>
+<td>AC110</td>
+<td>F23</td>
+<td>WHEN someone chooses Save as template in an item's ⋯ menu, THE SYSTEM SHALL ensure that a Draft template of that level is made from the item and everything under it, without owners, baselines, values, check-ins, comments or dates, and opens in Settings › OKRs › Templates.</td>
+</tr>
+<tr>
+<td>OKR-AC-111</td>
+<td>AC111</td>
+<td>F23</td>
+<td>WHEN a create from any way is undone, THE SYSTEM SHALL ensure that Undo removes every item it created and the template use, in one step.</td>
 </tr>
 </tbody>
 </table>

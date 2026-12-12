@@ -42,13 +42,14 @@ OKR work is spread over the app's modules: Home, Strategy, Execution, Teams, Fol
 | F14 History and audit | History tab in each side window | Reports › Compare; Strategy › History |
 | F15 Integrations | Settings › Integrations; Settings › OKRs › Import | Slack and Teams |
 | F16 Health metrics | Home › My team | Cycle › Session |
-| F17 OKR library | Execution › Cycle › Library | Forms; Cycle › Session |
+| F17 OKR library | Settings › OKRs › Templates | New menu on Company OKRs (F23); Cycle › Session |
 | F18 Discussion and recognition | Discussion tab in each side window | Inbox; Home › Me (Needs you) |
 | Follow-up (tasks and help requests) | Follow-up › For me, All | Home › Me; Execution (Follow-up column) |
 | F19 Tasks and collaboration | Show switch on every list; initiative side window › Tasks | Home › Me (My work); team page › Help wanted; Follow-up |
 | F20 Teams | Teams (All teams, team page) | Home › My team; initiative side window |
 | F21 Home: action first | Home (Company, My team, Me) | Team page › Overview |
 | F22 Company OKR views | Strategy › Company OKRs (Overview, Rows, Cards, Columns, Map) | Reports › Board pack |
+| F23 Create: New button, guided, templates | Strategy › Company OKRs (New button) | Settings › OKRs › Templates; ⋯ Save as template on every item |
 
 ### Pages
 
@@ -58,8 +59,8 @@ OKR work is spread over the app's modules: Home, Strategy, Execution, Teams, Fol
 | Home › My team | `/[org]/home?tab=team` | Opens my home team's page (Teams › team › Overview), the same page under both paths. | Period picker · Start planning session |
 | Home › Me | `/[org]/home?tab=me` | What waits on me today, then my key results and my work for the week (F21). | Period picker · Check in now (primary) |
 | Strategy › Foundation | `/[org]/strategy?tab=foundation` | Why we exist, where we are going and the priorities the company objectives sit under. | Period picker · Edit foundation |
-| Strategy › Company OKRs · Rows | `/[org]/strategy?tab=company` | Without a view the page opens in Overview (or the person's last view); views Overview, Rows, Cards, Columns and Map are set with &view= (F22). | Period picker · Start review · New objective (primary) · ⋯ (Export) |
-| Strategy › Company OKRs · Map | `/[org]/strategy?tab=company&view=map` | The same page with the Map view in the content box. | Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Strategy › Company OKRs · Rows | `/[org]/strategy?tab=company` | Without a view the page opens in Overview (or the person's last view); views Overview, Rows, Cards, Columns and Map are set with &view= (F22). | Period picker · Start review · New (primary; menu F23) · ⋯ (Export) |
+| Strategy › Company OKRs · Map | `/[org]/strategy?tab=company&view=map` | The same page with the Map view in the content box. | Period picker · Start review · New (primary; menu F23) · ⋯ (Export) |
 | Strategy › Alignment | `/[org]/strategy?tab=alignment` | Which objectives serve which priority, which priority has no OKRs, and what is not linked. | Period picker |
 | Strategy › Initiatives | `/[org]/strategy?tab=initiatives` | The work behind the key results: status, tasks, hours, next milestone and each person's load. | Period picker · New initiative (primary) |
 | Strategy › History | `/[org]/strategy?tab=history` | How past periods ended. | Period picker |
@@ -68,7 +69,7 @@ OKR work is spread over the app's modules: Home, Strategy, Execution, Teams, Fol
 | Execution › Cycle › Planning | `/[org]/execution?tab=planning` | The next period's board: drafts go to review, are approved or sent back, and admins publish. | Period picker · Team picker · Publish approved (primary) |
 | Execution › Cycle › Session | `/[org]/execution?tab=session` | A team's planning session: look back, ideas, vote, draft, confidence poll. | Period picker · Team picker · End session (primary) |
 | Execution › Cycle › Close | `/[org]/execution?tab=close` | Each objective gets its final score, a decision and what we learned. | Period picker · Team picker · Publish close (primary) |
-| Execution › Cycle › Library | `/[org]/execution?tab=library` | OKR templates by function and priority type. | Period picker · Team picker · New template (primary) |
+| Settings › OKRs › Templates | `/[org]/settings/okrs?section=templates` | Write, edit and publish templates for every level; picking happens in the New menu (F23). | New template (primary) |
 | Execution › Cycle › Trash | `/[org]/execution?tab=trash` | Deleted objectives, kept for 30 days. | Period picker · Team picker |
 | Follow-up › For me | `/[org]/follow-up?tab=mine` | My tasks, and help requests to me, to my teams and sent by me; overdue first. | Period picker · Team picker · New task (primary) |
 | Follow-up › All | `/[org]/follow-up?tab=all` | Everyone's tasks and help requests. | Period picker · Team picker · New task (primary) |
