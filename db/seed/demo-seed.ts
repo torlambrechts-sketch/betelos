@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, helpRequests, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives, krShares, shareCheckIns, savedReports, follows, periodSnapshots, tasks, initiativeUpdates } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, helpRequests, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives, krShares, shareCheckIns, savedReports, follows, periodSnapshots, tasks, initiativeUpdates, initiativeTeams } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -281,6 +281,12 @@ async function seedInitiatives(orgId: string, person: Record<string, string>, kr
   await db.insert(initiativeUpdates).values([
     { orgId, initiativeId: mdr!.id, authorId: person["PW"]!, text: "Ten MSP partners shortlisted; the kick-off deck is in review.", createdBy: person["PW"]!, createdAt: new Date(Date.now() - 3 * DAY) },
     { orgId, initiativeId: mdr!.id, authorId: person["PW"]!, text: "Two partners want to sign before Christmas; pricing is the open point.", helpNeeded: "Finance to agree the MDR partner pricing", createdBy: person["PW"]!, createdAt: new Date(Date.now() - 2 * 3_600_000) },
+  ]);
+  // F20 (AC74): Security Operations and Finance contribute to the MDR partner offer, owned by Northwind Germany.
+  const [secops] = await db.select({ id: units.id }).from(units).where(and(eq(units.orgId, orgId), eq(units.name, "Security Operations")));
+  if (secops && fin) await db.insert(initiativeTeams).values([
+    { orgId, initiativeId: mdr!.id, unitId: secops.id, contactId: person["SO"]!, delivers: "MDR price list and service levels", createdBy: person["PW"]! },
+    { orgId, initiativeId: mdr!.id, unitId: fin.id, contactId: person["JH"]!, delivers: "Partner pricing approval", createdBy: person["PW"]! },
   ]);
   await db.insert(comments).values({ orgId, on: "initiative", entityId: mdr!.id, authorId: person["PW"]!, body: "@Samuel O. can we have the MDR price list by Friday?", createdAt: new Date(Date.now() - 6 * 3_600_000) });
 }

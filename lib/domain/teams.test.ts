@@ -37,6 +37,7 @@ describe("teams (F20)", () => {
     expect(workRelation(own, "t", members)).toBe("ours");
     expect(workRelation(theirs, "t", members)).toBe("contributing");
     expect(workRelation(other, "t", members)).toBeNull();
+    expect(workRelation({ ...other, teams: [{ unitId: "t" }] }, "t", members)).toBe("contributing");
     expect(inScope("ours", "all")).toBe(true);
     expect(inScope("contributing", "ours")).toBe(false);
     expect(inScope(null, "all")).toBe(false);

@@ -965,3 +965,26 @@ PR #97 rebuilt on main: only its Teams commit was kept. The old 61a commits it c
   - The initiative History tab.
   - The team Overview still shows the old help boxes; slice 68 rebuilds Overview.
   - Contributing teams in update rights and notifications (slice 66).
+
+## 66. Teams: contributing teams (2026-12-12)
+- **Data:** new table `initiative_teams` (initiative, team, contact, what they deliver; one row per team), tracked through `writeWithEvents` with Undo (migration 0049). The owning team stays `initiatives.unit_id`.
+- **Initiative side window › Overview** (w-side-initiative-teams, OKR-AC-74):
+  - Owning team (accountable) and owner.
+  - Contributing teams: team, contact, what they deliver, and their tasks done / open (counted by the task owner's home team).
+  - Add contributing team (team, contact, what they deliver) and Remove (asks first). Both have Undo. Allowed for the initiative owner and the owning team's lead (and admins and the CEO, per F13).
+  - A line saying which team pages the initiative shows on.
+- **Notifications (F12):** the contributing team's contact (or its lead, when no contact is set) hears when the team is added or removed, when an update is posted and when the initiative's status changes.
+- **Rights (F13, OKR-AC-75, OKR-AC-93)** live in `lib/domain/tasks.ts` and `lib/domain/initiatives.ts` and are re-exported from `permissions.ts`:
+  - People in the owning or a contributing team, and the initiative owner, add tasks, **Take** a task (assign to me, with Undo) and post updates.
+  - They complete a task (any status change) when they own it or collaborate on it.
+  - Edit and delete stay with the task's owner or creator and the owning team's managers. The initiative's status, closing and deleting stay with the owning team.
+  - Everyone else can join a task and comment. Instead of the add field they see "Only people in … add and take tasks here". The server refuses add, take, status, edit, delete and update posts with a message naming the teams (or, for edit and delete, who can).
+- **Team page › Work (OKR-AC-73):** a named contributing team sees the initiative marked "Contributing · what we deliver". Ours · Contributing · All (Filter › Whose) works as before. Tasks done by our members on other teams' initiatives still show (OKR-AC-77).
+- **Demo seed:** Security Operations (contact Samuel O.) and Finance (contact Jonas H.) contribute to "MDR partner offer".
+- **Tests:**
+  - Unit tests for add, take, complete and edit rights, the team list in refusals, the contributing team checks, task counts per team, and the named relation.
+  - `e2e/contributing-teams.spec.ts` covers OKR-AC-73, 74, 75, 77 and 93, with axe.
+- **Left out:**
+  - My work on Home › Me arrives with the Home template in slice 68, so OKR-AC-77 is partial (proven on both Work tabs and in Follow-up › For me).
+  - Contributing teams' updates do not yet show in the contributing team's own feed (only the owning team's).
+  - Hand-over with a note (F19) is not part of this slice.

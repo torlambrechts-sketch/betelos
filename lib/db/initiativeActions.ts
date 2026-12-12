@@ -2,6 +2,9 @@
 // Initiatives (F4): create, edit, delete; link to and unlink from key results ("Add work"). Every write has Undo.
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
+import { after } from "next/server";
+import { notify } from "./notify";
+import { teamsOf } from "./initiativeTeams";
 import { db } from "@/db/client";
 import { initiatives, krInitiatives, keyResults, objectives, people } from "@/db/schema";
 import { getCtx, type Ctx } from "./context";
@@ -51,6 +54,11 @@ export async function updateInitiative(slug: string, id: string, input: z.input<
   const v = Input.safeParse(input); if (!v.success) return { ok: false, message: t("init.err.input") };
   if (!(await ownerOk(ctx, v.data.ownerId))) return { ok: false, message: t("okrEdit.err.invalid") };
   const ops = await writeWithEvents.update(ctx, "initiatives", i.id, v.data, { section: "initiatives", unitId: i.unitId });
+  // F12: a status change reaches the contributing teams' contacts.
+  if (v.data.status && v.data.status !== i.status) after(async () => {
+    const teams = await teamsOf(ctx, i);
+    await notify(ctx.org.id, teams.contacts, "status_change", { title: t("init.n.status", { who: ctx.me.name, title: v.data.title, status: t(`init.status.${v.data.status}`) }), link: `strategy?tab=initiatives&open=init:${i.id}` }, ctx.me.id);
+  });
   return { ok: true, message: t("init.toast.saved", { title: v.data.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 

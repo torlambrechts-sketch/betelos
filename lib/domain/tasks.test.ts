@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAddTask, canEditTask, canJoinTask, defaultDue, levelsOf, nests, oneParent, taskCounts, taskOverdue, taskStatusError } from "./tasks";
+import { canAddTask, canEditTask, canJoinTask, canTakeTask, canSetTaskStatus, teamList, defaultDue, levelsOf, nests, oneParent, taskCounts, taskOverdue, taskStatusError } from "./tasks";
 
 const me = { personId: "p1", isAdmin: false, leadOf: [] };
 
@@ -50,5 +50,31 @@ describe("tasks (F19)", () => {
     expect(canJoinTask(me)).toBe(true);
     expect(canJoinTask({ ...me, viewer: true })).toBe(false);
     expect(canJoinTask({ ...me, commenter: true })).toBe(false);
+  });
+});
+
+describe("F20 contributing teams: task rights (AC75, AC93)", () => {
+  const me = { personId: "p1", isAdmin: false, leadOf: [] as string[] };
+  it("edits and deletes: owner, creator or whoever manages the parent", () => {
+    expect(canEditTask(me, { ownerId: "p2", createdBy: "p1" }, false)).toBe(true);
+    expect(canEditTask(me, { ownerId: "p2", createdBy: "p3" }, false)).toBe(false);
+  });
+  it("adds and takes only when working on the initiative", () => {
+    expect(canAddTask(me, false)).toBe(false);
+    expect(canAddTask(me, true)).toBe(true);
+    expect(canTakeTask(me, { ownerId: "p2" }, true)).toBe(true);
+    expect(canTakeTask(me, { ownerId: "p1" }, true)).toBe(false);
+    expect(canTakeTask(me, { ownerId: "p2" }, false)).toBe(false);
+    expect(canTakeTask({ ...me, viewer: true }, { ownerId: "p2" }, true)).toBe(false);
+  });
+  it("completes as owner, or as a collaborator in a working team", () => {
+    expect(canSetTaskStatus(me, { ownerId: "p2" }, false, true, ["p1"])).toBe(true);
+    expect(canSetTaskStatus(me, { ownerId: "p2" }, false, false, ["p1"])).toBe(false);
+    expect(canSetTaskStatus(me, { ownerId: "p2" }, false, true, [])).toBe(false);
+    expect(canSetTaskStatus(me, { ownerId: "p1" }, false, false, [])).toBe(true);
+  });
+  it("names the teams who can", () => {
+    expect(teamList(["Sales"], "or")).toBe("Sales");
+    expect(teamList(["Sales", "Legal", "Security", "Legal"], "or")).toBe("Sales, Legal or Security");
   });
 });

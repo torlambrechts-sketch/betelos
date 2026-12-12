@@ -314,6 +314,15 @@ export const helpRequests = sqliteTable("help_requests", {
   check("help_requests_one_to", sql`(${t.toPersonId} IS NULL) <> (${t.toUnitId} IS NULL)`),
   check("help_requests_one_about", sql`((${t.keyResultId} IS NOT NULL) + (${t.initiativeId} IS NOT NULL) + (${t.taskId} IS NOT NULL)) = 1`)]);
 
+/** A contributing team on an initiative (F20, AC74): the team, its contact and what it delivers. Added and removed by the initiative owner or the owning team's lead; tracked. */
+export const initiativeTeams = sqliteTable("initiative_teams", {
+  ...base(),
+  initiativeId: text("initiative_id").notNull().references(() => initiatives.id, { onDelete: "cascade" }),
+  unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  contactId: text("contact_id").references(() => people.id, { onDelete: "set null" }),
+  delivers: text("delivers").notNull().default(""),
+}, (t) => [uniqueIndex("initiative_teams_pair").on(t.initiativeId, t.unitId), index("initiative_teams_unit").on(t.orgId, t.unitId)]);
+
 /** An initiative update (F19, AC66): a short note by the initiative's people, with any help needed. Edited or deleted by its author; tracked. */
 export const initiativeUpdates = sqliteTable("initiative_updates", {
   ...base(),

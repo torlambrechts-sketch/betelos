@@ -14,13 +14,14 @@ import { Icon } from "./Icon";
 import { PersonAvatar } from "./PersonAvatar";
 import { StatusPill } from "./StatusPill";
 import { cn } from "./cn";
-import { addTask, setTaskStatus, deleteTask, joinTask } from "@/lib/db/taskActions";
+import { addTask, setTaskStatus, deleteTask, joinTask, takeTask } from "@/lib/db/taskActions";
 import { TASK_GROUPS, TASK_STATUSES, type TaskStatus } from "@/lib/domain/tasks";
 import type { TaskRow } from "@/lib/db/tasks";
 
 export const TASK_PILL = { todo: "not_started", doing: "on_track", blocked: "off_track", done: "completed" } as const;
 
-export function TaskList({ parent, tasks, canAdd }: { parent: { initiativeId?: string; keyResultId?: string }; tasks: TaskRow[]; canAdd: boolean }) {
+/** `who` (AC93): when I may not add tasks, the note naming who can (the owning and contributing teams). */
+export function TaskList({ parent, tasks, canAdd, who }: { parent: { initiativeId?: string; keyResultId?: string }; tasks: TaskRow[]; canAdd: boolean; who?: string }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -52,9 +53,10 @@ export function TaskList({ parent, tasks, canAdd }: { parent: { initiativeId?: s
           <span className="text-xs text-fg-muted">{t("task.addNote")}</span>
         </div>
       )}
-      {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
+      {!canAdd && who && <p className="m-0 text-sm text-fg-muted" data-task-who>{who}</p>}
+      {error && <p role="alert" className="m-0 text-sm text-danger-fg" data-task-error>{error}</p>}
       {!rows.length ? <p className="m-0 text-sm text-fg-muted" data-no-tasks>{t("task.none")}</p>
-        : TASK_GROUPS.map((g) => <Group key={g} status={g} rows={rows.filter((x) => x.status === g)} onStatus={status} onDelete={setRemoving} />)}
+        : TASK_GROUPS.map((g) => <Group key={g} status={g} rows={rows.filter((x) => x.status === g)} onStatus={status} onDelete={setRemoving} onError={setError} />)}
       {blocking && <BlockedReason task={blocking} onDone={() => setBlocking(null)} />}
       {removing && <ConfirmDelete open onOpenChange={(o) => !o && setRemoving(null)} title={t("task.deleteTitle", { title: removing.title })} body={t("task.deleteBody")}
         onConfirm={async () => { const r = await run(() => deleteTask(slug, removing.id)); if (r.ok) setRemoving(null); }} />}
@@ -62,7 +64,8 @@ export function TaskList({ parent, tasks, canAdd }: { parent: { initiativeId?: s
   );
 }
 
-function Group({ status, rows, onStatus, onDelete }: { status: TaskStatus; rows: TaskRow[]; onStatus: (x: TaskRow, s: TaskStatus) => void; onDelete: (x: TaskRow) => void }) {
+type RowEvents = { onStatus: (x: TaskRow, s: TaskStatus) => void; onDelete: (x: TaskRow) => void; onError: (m: string | null) => void };
+function Group({ status, rows, onStatus, onDelete, onError }: { status: TaskStatus; rows: TaskRow[] } & RowEvents) {
   const t = useT();
   const [open, setOpen] = useState(status !== "done");
   if (!rows.length) return null;
@@ -71,18 +74,18 @@ function Group({ status, rows, onStatus, onDelete }: { status: TaskStatus; rows:
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex items-center gap-2 self-start rounded-control text-xs font-extrabold uppercase tracking-caps text-fg-muted">
         <Icon name={open ? "chevron-down" : "chevron-right"} size={16} />{t("task.group", { status: t(`task.status.${status}`), n: rows.length })}
       </button>
-      {open && <ul className="m-0 flex list-none flex-col divide-y divide-line-subtle p-0">{rows.map((x) => <Row key={x.id} x={x} onStatus={onStatus} onDelete={onDelete} />)}</ul>}
+      {open && <ul className="m-0 flex list-none flex-col divide-y divide-line-subtle p-0">{rows.map((x) => <Row key={x.id} x={x} onStatus={onStatus} onDelete={onDelete} onError={onError} />)}</ul>}
     </div>
   );
 }
 
-function Row({ x, onStatus, onDelete }: { x: TaskRow; onStatus: (x: TaskRow, s: TaskStatus) => void; onDelete: (x: TaskRow) => void }) {
+function Row({ x, onStatus, onDelete, onError }: { x: TaskRow } & RowEvents) {
   const t = useT();
   const done = x.status === "done";
   const [talk, setTalk] = useState(false);
   return (
     <li className="flex items-start gap-3 py-2" data-task={x.title}>
-      <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-accent" checked={done} disabled={!x.canEdit} aria-label={t("task.tick", { title: x.title })}
+      <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-accent" checked={done} disabled={!x.canStatus} aria-label={t("task.tick", { title: x.title })}
         onChange={() => onStatus(x, done ? "todo" : "done")} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className={cn("text-sm text-fg", done && "text-fg-muted line-through")}>{x.title}</span>
@@ -90,15 +93,16 @@ function Row({ x, onStatus, onDelete }: { x: TaskRow; onStatus: (x: TaskRow, s: 
         {x.collaborators.length > 0 && <span className="text-xs text-fg-muted" data-task-with>{t("task.with", { names: x.collaborators.join(", ") })}</span>}
         <HelpList items={x.help} />
         <span className="flex flex-wrap items-center gap-2">
-          <AskHelpButton about={{ kind: "task", id: x.id, title: x.title }} canBlock={x.canEdit} />
+          <AskHelpButton about={{ kind: "task", id: x.id, title: x.title }} canBlock={x.canStatus} />
           <Button size="sm" variant="ghost" aria-expanded={talk} onClick={() => setTalk(!talk)} aria-label={`${t("task.discussion", { n: x.threads.length })}: ${x.title}`}>{t("task.discussion", { n: x.threads.length })}</Button>
         </span>
         {talk && <Discussion key={`t-${x.id}`} on="task" entityId={x.id} threads={x.threads} title={false} />}
       </div>
+      {x.canTake && <TakeButton x={x} onError={onError} />}
       {x.canJoin && <JoinButton x={x} />}
       {x.owner && <span title={x.owner.name} data-task-owner><PersonAvatar initials={x.owner.initials} color={x.owner.color} size={24} /></span>}
       <span className={cn("w-20 shrink-0 text-sm", x.overdue ? "font-semibold text-danger-fg" : "text-fg-muted")} data-due>{x.dueLabel}</span>
-      {x.canEdit
+      {x.canStatus
         ? <Select width="sm" aria-label={t("task.statusOf", { title: x.title })} value={x.status} onChange={(v) => onStatus(x, v as TaskStatus)} options={TASK_STATUSES.map((s) => ({ value: s, label: t(`task.status.${s}`) }))} />
         : <StatusPill status={TASK_PILL[x.status]} label={t(`task.status.${x.status}`)} />}
       {x.canEdit && <IconButton icon="trash" label={t("task.delete", { title: x.title })} onClick={() => onDelete(x)} />}
@@ -117,4 +121,12 @@ function JoinButton({ x }: { x: TaskRow }) {
   const { slug } = useApp();
   const { run } = useWrite();
   return <Button size="sm" onClick={() => void run(() => joinTask(slug, x.id, !x.joined))}>{t(x.joined ? "task.leave" : "task.join")}</Button>;
+}
+
+/** AC75: take a task (assign it to me); the toast offers Undo. A refusal (AC93: the team left the initiative meanwhile) names who can, above the list. */
+function TakeButton({ x, onError }: { x: TaskRow; onError: (m: string | null) => void }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  return <Button size="sm" aria-label={t("task.takeLabel", { title: x.title })} onClick={async () => { const r = await run(() => takeTask(slug, x.id)); onError(r.ok ? null : r.message); }}>{t("task.take")}</Button>;
 }

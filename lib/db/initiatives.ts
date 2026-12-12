@@ -6,9 +6,12 @@ import { initiatives, krInitiatives, keyResults, objectives, comments, initiativ
 import { canSeeObjective } from "@/lib/domain/visibility";
 import type { Ctx } from "./context";
 import { getUnits, getPeople } from "./queries";
-import { completion, canManageInitiative, canPostInitiativeUpdate, canEditInitiativeUpdate, workload, capacityOf, capacityTone } from "@/lib/domain/initiatives";
+import { completion, canManageInitiative, canPostInitiativeUpdate, canEditInitiativeUpdate, canManageInitiativeTeams, worksOnInitiative, teamTaskCounts, workload, capacityOf, capacityTone } from "@/lib/domain/initiatives";
 import { threads } from "@/lib/domain/discussion";
-import { canAddTask } from "@/lib/domain/tasks";
+import { canAddTask, teamList } from "@/lib/domain/tasks";
+import { contribByInitiative } from "./initiativeTeams";
+import { isTeam } from "@/lib/domain/teams";
+import { fill } from "@/lib/domain/format";
 import { allTasks, countsByInitiative, taskRows, type TaskRow } from "./tasks";
 import { helpRowsFor, type HelpRow } from "./helpRequests";
 import type { ThreadRow } from "@/components/betelos/home/types";
@@ -23,7 +26,14 @@ export type InitiativeRow = {
   help: HelpRow[];
   /** F19 / AC66: updates, newest first, and whether I may post one (F13). */
   updates: UpdateRow[]; canPostUpdate: boolean;
+  /** F20 (AC74): contributing teams with their contact, what they deliver and their tasks done / open; who may add or remove them. */
+  teams: ContribTeam[]; canManageTeams: boolean;
+  /** AC93: when I may not add tasks, the note naming the teams who can. */
+  who: string;
 };
+export type ContribTeam = { id: string; unitId: string; name: string; contact: { id: string; name: string; initials: string; color: string } | null; delivers: string; done: number; open: number };
+/** The choices of the Add contributing team form (teams other than the owning one, and people by home team). */
+export type TeamChoices = { teams: { value: string; label: string }[]; people: { value: string; label: string; unitId: string | null }[] };
 
 export type UpdateRow = { id: string; initiativeId: string; author: { name: string; initials: string; color: string } | null; text: string; helpNeeded: string; atLabel: string; at: number; canEdit: boolean };
 
@@ -37,6 +47,7 @@ export async function initiativeRows(ctx: Ctx, ids?: string[]): Promise<Initiati
     db.select({ id: keyResults.id, title: keyResults.title, unitId: keyResults.unitId, objectiveId: keyResults.objectiveId }).from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id))),
     allTasks(ctx),
   ]);
+  const contrib = await contribByInitiative(ctx);
   const ups = await db.select().from(initiativeUpdates).where(eq(initiativeUpdates.orgId, ctx.org.id)).orderBy(desc(initiativeUpdates.createdAt));
   // AC58: open, done and blocked counts come from the tasks, never typed in.
   const counts = countsByInitiative(raw);
@@ -48,6 +59,8 @@ export async function initiativeRows(ctx: Ctx, ids?: string[]): Promise<Initiati
   const seen = new Set(objs.filter((o) => canSeeObjective(ctx.actor, o, units)).map((o) => o.id));
   const visible = krs.filter((k) => seen.has(k.objectiveId));
   const person = (id: string | null) => { const p = people.find((x) => x.id === id); return p ? { id: p.id, name: p.name, initials: p.initials, color: p.color } : null; };
+  const cu = (id: string) => (contrib.get(id) ?? []).map((c) => c.unitId);
+  const uname = (id: string) => units.find((u) => u.id === id)?.name ?? "";
   return rows.sort((a, b) => a.title.localeCompare(b.title)).map((i) => {
     const c = counts.get(i.id) ?? { open: 0, done: 0, blocked: 0, total: 0 };
     return {
@@ -55,10 +68,14 @@ export async function initiativeRows(ctx: Ctx, ids?: string[]): Promise<Initiati
     status: i.status, tasksOpen: c.open, tasksDone: c.done, tasksBlocked: c.blocked, plannedHours: i.plannedHours, spentHours: i.spentHours,
     milestone: i.milestone, milestoneDate: i.milestoneDate, done: Math.round(completion({ status: i.status, tasksOpen: c.open, tasksDone: c.done }) * 100),
     krs: links.filter((l) => l.initiativeId === i.id).map((l) => visible.find((k) => k.id === l.keyResultId)).filter((k) => !!k).map((k) => ({ id: k.id, title: k.title, unitId: k.unitId })),
-    canManage: !ctx.actor.viewer && canManageInitiative(ctx.actor, i), canAddTask: canAddTask(ctx.actor),
+    canManage: !ctx.actor.viewer && canManageInitiative(ctx.actor, i), canAddTask: canAddTask(ctx.actor, worksOnInitiative(ctx.actor, i, cu(i.id))),
     tasks: trows.filter((x) => x.initiativeId === i.id), help: help.get(i.id) ?? [],
     updates: ups.filter((u) => u.initiativeId === i.id).map((u) => ({ id: u.id, initiativeId: u.initiativeId, author: person(u.authorId), text: u.text, helpNeeded: u.helpNeeded, atLabel: dayLabel(u.createdAt), at: +u.createdAt, canEdit: canEditInitiativeUpdate(ctx.actor, u) })),
-    canPostUpdate: canPostInitiativeUpdate(ctx.actor, i),
+    canPostUpdate: canPostInitiativeUpdate(ctx.actor, i, cu(i.id)),
+    teams: (contrib.get(i.id) ?? []).map((c) => ({ id: c.id, unitId: c.unitId, name: uname(c.unitId), contact: person(c.contactId), delivers: c.delivers,
+      ...teamTaskCounts(raw.filter((x) => x.initiativeId === i.id), (pid) => people.find((p) => p.id === pid)?.homeUnitId, c.unitId) })),
+    canManageTeams: canManageInitiativeTeams(ctx.actor, i),
+    who: fill(ctx.t["task.who"] ?? "", { teams: teamList([uname(i.unitId), ...cu(i.id).map(uname)], ctx.t["word.or"] ?? "or") }),
   };
   });
 }
@@ -107,4 +124,13 @@ export async function outlineWork(ctx: Ctx, krs: { id: string; canEdit?: boolean
     initiativeThreads(ctx, initIds),
   ]);
   return { initiatives, krTasks, threads };
+}
+
+/** F20: choices for the Add contributing team form — every team (units under the top) and people with their home team. */
+export async function teamChoices(ctx: Ctx): Promise<TeamChoices> {
+  const [units, people] = await Promise.all([getUnits(ctx.org.id), getPeople(ctx.org.id)]);
+  return {
+    teams: units.filter(isTeam).sort((a, b) => a.name.localeCompare(b.name)).map((u) => ({ value: u.id, label: u.name })),
+    people: people.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ value: p.id, label: p.name, unitId: p.homeUnitId ?? null })),
+  };
 }

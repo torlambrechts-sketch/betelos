@@ -62,7 +62,7 @@ export function TeamWork({ items, levels: saved, threads }: { items: WorkItem[];
     { key: "name", header: t("team.work.col.name"), cell: (r) => r.kind === "init"
       ? <span className="flex flex-col gap-1 py-1" data-work-init={r.w.init.title}>
           <span className="flex items-center gap-2"><Chip kind="init" label={t("show.chip.init")} /><span className="text-fg">{r.w.init.title}</span>
-            <span className="text-xs font-semibold text-fg-muted" data-relation={r.w.relation}>{t(`team.work.${r.w.relation}`)}</span></span>
+            <span className="text-xs font-semibold text-fg-muted" data-relation={r.w.relation}>{r.w.delivers ? t("team.work.delivers", { what: r.w.delivers }) : t(`team.work.${r.w.relation}`)}</span></span>
           <span className="text-xs text-fg-muted">{t("team.work.owner", { team: r.w.ownerTeam })}</span>
         </span>
       : <span className="flex items-center gap-2" data-work-task={r.x.title}><Chip kind="task" label={t("show.chip.task")} /><span className="text-fg">{r.x.title}</span>

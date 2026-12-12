@@ -11,7 +11,9 @@ import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
 import { canSee } from "./visibility";
 import { notify } from "./notify";
+import { teamsOf } from "./initiativeTeams";
 import { canPostInitiativeUpdate, canEditInitiativeUpdate } from "@/lib/domain/initiatives";
+import { teamList } from "@/lib/domain/tasks";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
@@ -31,11 +33,12 @@ export async function postInitiativeUpdate(slug: string, initiativeId: string, i
   if (!v.success) return { ok: false, message: t("initUpdate.err.text") };
   const i = await initiativeOf(ctx, Id.parse(initiativeId));
   if (!i) return { ok: false, message: t("checkin.err.notFound") };
-  if (!canPostInitiativeUpdate(ctx.actor, i)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const teams = await teamsOf(ctx, i);
+  if (!canPostInitiativeUpdate(ctx.actor, i, teams.unitIds)) return { ok: false, message: t("task.err.who", { teams: teamList(teams.names, t("word.or")), what: t("task.what.update") }) };
   const r = await writeWithEvents.insert(ctx, "initiativeUpdates", { initiativeId: i.id, authorId: ctx.me.id, text: v.data.text, helpNeeded: v.data.helpNeeded }, { section: "initiatives", unitId: i.unitId });
   after(async () => {
     const [u] = await db.select({ leadId: units.leadId }).from(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, i.unitId)));
-    await notify(ctx.org.id, [i.ownerId, u?.leadId], "status_change", { title: t("initUpdate.n.posted", { who: ctx.me.name, title: i.title }), body: v.data.text, link: `strategy?tab=initiatives&open=init:${i.id}` }, ctx.me.id);
+    await notify(ctx.org.id, [i.ownerId, u?.leadId, ...teams.contacts], "status_change", { title: t("initUpdate.n.posted", { who: ctx.me.name, title: i.title }), body: v.data.text, link: `strategy?tab=initiatives&open=init:${i.id}` }, ctx.me.id);
   });
   return { ok: true, id: r.id, message: t("initUpdate.toast.posted", { title: i.title }), undo: signUndo({ kind: "ops", ops: r.undo }) };
 }
