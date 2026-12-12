@@ -63,3 +63,26 @@ describe("initiative updates (F13, AC66)", () => {
     expect(canEditInitiativeUpdate({ ...p, commenter: true }, { authorId: "me" })).toBe(false);
   });
 });
+
+import { worksOnInitiative, canManageInitiativeTeams, contributingTeamError, teamTaskCounts } from "./initiatives";
+describe("F20 contributing teams (AC74, AC75)", () => {
+  const i = { unitId: "sales", ownerId: "emma" };
+  const p = { personId: "ida", isAdmin: false, leadOf: [] as string[], memberOf: ["legal"] };
+  it("a contributing member works on it but does not manage it or its teams", () => {
+    expect(worksOnInitiative(p, i, ["legal"])).toBe(true);
+    expect(worksOnInitiative(p, i, [])).toBe(false);
+    expect(canManageInitiativeTeams(p, i)).toBe(false);
+    expect(canManageInitiativeTeams({ ...p, personId: "emma" }, i)).toBe(true);
+    expect(canManageInitiativeTeams({ ...p, leadOf: ["sales"] }, i)).toBe(true);
+    expect(worksOnInitiative({ ...p, commenter: true }, i, ["legal"])).toBe(false);
+  });
+  it("refuses the owning team and duplicates", () => {
+    expect(contributingTeamError(i, "sales", [])).toBe("initTeam.err.owning");
+    expect(contributingTeamError(i, "legal", ["legal"])).toBe("initTeam.err.already");
+    expect(contributingTeamError(i, "legal", [])).toBeNull();
+  });
+  it("counts a team's tasks by the doer's home team", () => {
+    const home = (id: string) => ({ ida: "legal", sam: "security" })[id];
+    expect(teamTaskCounts([{ status: "done", ownerId: "ida" }, { status: "todo", ownerId: "ida" }, { status: "todo", ownerId: "sam" }, { status: "todo", ownerId: null }], home, "legal")).toEqual({ done: 1, open: 1 });
+  });
+});

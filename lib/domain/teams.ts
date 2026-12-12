@@ -40,11 +40,12 @@ export type WorkScope = (typeof WORK_SCOPES)[number];
 export const isWorkScope = (v: unknown): v is WorkScope => typeof v === "string" && (WORK_SCOPES as readonly string[]).includes(v);
 
 /**
- * AC73: how an initiative relates to a team. Ours when the team owns it; Contributing when someone in the team does one of its tasks
- * (a task's doing team comes from its owner's memberships, F20 Data). Named contributing teams come with slice 66.
+ * AC73: how an initiative relates to a team. Ours when the team owns it; Contributing when it is a named contributing team (F20, `initiative_teams`)
+ * or when someone in the team does one of its tasks (a task's doing team comes from its owner's memberships, F20 Data).
  */
-export function workRelation(i: { unitId: string; tasks: { owner: { id: string } | null }[] }, teamId: string, memberIds: Set<string>): "ours" | "contributing" | null {
+export function workRelation(i: { unitId: string; tasks: { owner: { id: string } | null }[]; teams?: { unitId: string }[] }, teamId: string, memberIds: Set<string>): "ours" | "contributing" | null {
   if (i.unitId === teamId) return "ours";
+  if ((i.teams ?? []).some((c) => c.unitId === teamId)) return "contributing";
   return i.tasks.some((x) => !!x.owner && memberIds.has(x.owner.id)) ? "contributing" : null;
 }
 

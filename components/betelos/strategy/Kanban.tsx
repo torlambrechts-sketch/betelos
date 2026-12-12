@@ -154,7 +154,7 @@ function TaskKanban({ work, krIds, toolbar }: { work: OutlineWork; krIds: string
       .filter((r) => (seen.has(r.x.id) ? false : (seen.add(r.x.id), true)));
   }, [work, krIds]); // eslint-disable-line react-hooks/exhaustive-deps
   const move = (r: { x: TaskRow }, to: string) => {
-    if (!r.x.canEdit) return;
+    if (!r.x.canStatus) return;
     if (to === "blocked") { setBlocking(r.x); return; }
     void run(() => setTaskStatus(slug, r.x.id, to));
   };

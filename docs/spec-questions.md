@@ -26,3 +26,27 @@ Where the spec was unclear or contradicted itself, we built the reading closest 
 5. **Help wanted on a team: which requests are "to us" and "from us".**
    - screens.md: "Two groups. To us … From us …". The spec does not say whether a request to one person in the team counts as "to us", or how "from us" is decided.
    - **Built:** to us = addressed to the team, a unit under it, or one of their people; from us = about a key result, initiative or task that belongs to the team (or a unit under it). To us hides Done requests; From us shows Open, Accepted and Done.
+
+## Slice 66
+
+1. **Who adds and removes contributing teams.**
+   - OKR-AC-74: "an initiative's owner or the owning team's lead adds a contributing team".
+   - F13: "Edit, close or delete initiative; add or remove contributing teams | Yes | Yes | Owning unit | Initiative owner" (admins and the CEO too).
+   - **Built:** as F13: admins, the CEO, the owning team's lead and the initiative owner.
+
+2. **Which team a task "belongs to" for the Work tab.**
+   - F20 Data: "A task's doing team is its owner's home unit". But OKR-AC-73 and the slice 65 Work tab list a team's work through all of its members.
+   - **Built:** the Work tab shows an initiative as Contributing for a named contributing team and for any team with a member doing one of its tasks (as in slice 65). The "tasks done / open" per contributing team in the side window counts by the task owner's home team.
+
+3. **"Complete a task: complete if owner or collaborator".**
+   - F13 names "complete"; it says nothing about the other statuses (Doing, Blocked).
+   - **Built:** any status change follows the "complete" rule: the task's owner or creator, the parent's managers, or someone in the owning or a contributing team who collaborates on the task.
+
+4. **"The server refuses those actions with a message naming who can" (OKR-AC-93).**
+   - The UI hides the actions people may not take, so a refusal is only seen when rights change while the page is open.
+   - **Built:** the server refuses add, take, status changes and update posts with "Only people in <owning team, contributing teams> can … here. You can join a task and comment." For edit and delete it says "Only the task's owner, its creator, the initiative owner or the lead of <owning team> can change or delete this task." The task list shows the same team names in place of the add field.
+
+5. **Who hears about a contributing team.**
+   - F12: "Contributing team added or removed; initiative update posted; initiative status changed → Contributing team's contact; followers of the initiative".
+   - The contact is optional in the form.
+   - **Built:** the contact, or the team's lead when no contact is set, for add and remove. Update posts and status changes notify the contacts that are set. Initiatives have no followers (follows are on objectives). This also closes slice 63 question 1.

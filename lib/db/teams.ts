@@ -79,7 +79,7 @@ export async function allTeams(ctx: Ctx): Promise<TeamListRow[]> {
   return teamOrder(rows, mine);
 }
 
-export type WorkItem = { init: InitiativeRow; relation: "ours" | "contributing"; ownerTeam: string; tasks: (TaskRow & { doerTeam: string | null })[] };
+export type WorkItem = { init: InitiativeRow; relation: "ours" | "contributing"; ownerTeam: string; /** AC73: what a named contributing team delivers. */ delivers: string | null; tasks: (TaskRow & { doerTeam: string | null })[] };
 export type MemberRow = { person: P; title: string; lead: boolean; krs: number; open: number; blocked: number; last: string | null; doing: string | null; blockedOn: string | null };
 export type HelperRow = { person: P; team: string; on: string[] };
 
@@ -91,13 +91,13 @@ export async function teamPage(ctx: Ctx, teamId: string) {
   const people = memberIds(teamId);
   const ks = d.under(teamId);
   const teamOf = (personId: string) => { const m = ms.find((x) => x.personId === personId); return m ? d.unitById.get(m.unitId)?.name ?? null : null; };
-  // Work (AC73): initiatives we own (all their tasks) and those we contribute to (the tasks our people do).
+  // Work (AC73, AC77): initiatives we own (all their tasks) and those we contribute to, as a named team or through our people (the tasks our people do).
   const work: WorkItem[] = inits.flatMap((i) => {
     const relation = workRelation(i, teamId, people);
     if (!relation) return [];
     const tasks = (relation === "ours" ? i.tasks : i.tasks.filter((x) => x.owner && people.has(x.owner.id)))
       .map((x) => ({ ...x, doerTeam: x.owner && !people.has(x.owner.id) ? teamOf(x.owner.id) : null }));
-    return [{ init: i, relation, ownerTeam: d.unitById.get(i.unitId)?.name ?? "", tasks }];
+    return [{ init: i, relation, ownerTeam: d.unitById.get(i.unitId)?.name ?? "", delivers: i.teams.find((c) => c.unitId === teamId)?.delivers || null, tasks }];
   });
   const ours = inits.filter((i) => i.unitId === teamId);
   const ourTasks = ours.flatMap((i) => i.tasks);

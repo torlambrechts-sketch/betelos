@@ -42,10 +42,31 @@ export function workload(rows: { ownerId: string | null; status: InitiativeStatu
 }
 
 /** F13 "Post an initiative update": admin, CEO, a lead of the owning or a contributing unit, the initiative owner, a member of the owning or a contributing unit. */
-export const canPostInitiativeUpdate = (a: Actor, i: { unitId: string; ownerId: string | null }, contributingUnitIds: string[] = []) => {
+/**
+ * F13/F20: whether someone works on an initiative: admins, the CEO, the initiative owner, and leads and members of its owning unit or a contributing unit.
+ * They add, take and complete its tasks and post updates (AC75); status, closing and deleting stay with `canManageInitiative` (the owning unit).
+ */
+export const worksOnInitiative = (a: Actor, i: { unitId: string; ownerId: string | null }, contributingUnitIds: string[] = []) => {
   if (a.viewer || a.commenter) return false;
   const units = [i.unitId, ...contributingUnitIds];
   return a.isAdmin || !!a.ceo || units.some((u) => a.leadOf.includes(u) || (a.memberOf ?? []).includes(u)) || (!!i.ownerId && i.ownerId === a.personId);
 };
+/** F13 "Post an initiative update": the owning or a contributing unit, and the initiative owner. */
+export const canPostInitiativeUpdate = worksOnInitiative;
+/** F13 "Add or remove contributing teams": as editing the initiative (admins, the CEO, the owning unit's lead, the initiative owner), AC74. */
+export const canManageInitiativeTeams = canManageInitiative;
+
+/** F20: a contributing team needs a team other than the owning one, not already on the initiative. Null = fine, else the string key. */
+export function contributingTeamError(i: { unitId: string }, unitId: string, existing: string[]): string | null {
+  if (unitId === i.unitId) return "initTeam.err.owning";
+  return existing.includes(unitId) ? "initTeam.err.already" : null;
+}
+
+/** F20 Overview: a contributing team's tasks done and open on the initiative — the tasks whose owner's home team it is (the doing team, F20 Data). */
+export function teamTaskCounts(tasks: { status: string; ownerId: string | null }[], homeUnit: (personId: string) => string | null | undefined, unitId: string) {
+  const ts = tasks.filter((x) => !!x.ownerId && homeUnit(x.ownerId) === unitId);
+  const done = ts.filter((x) => x.status === "done").length;
+  return { done, open: ts.length - done };
+}
 /** design.md initiative_updates: edited or deleted by the author. */
 export const canEditInitiativeUpdate = (a: Actor, u: { authorId: string | null }) => !a.viewer && !a.commenter && !!u.authorId && u.authorId === a.personId;
