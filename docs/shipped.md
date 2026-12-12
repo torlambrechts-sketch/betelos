@@ -943,3 +943,25 @@ PR #97 rebuilt on main: only its Teams commit was kept. The old 61a commits it c
   - The Home action-first layout of Overview (slice 68).
   - Start planning session in a More menu: it stays a button on Overview.
   - Kanban and Timeline on Work.
+
+## 63. Team collaboration lists (2026-12-12)
+- **Help wanted** (team page › Help wanted, w-team-help, OKR-AC-79):
+  - One box with two groups. To us: Open first (overdue after 3 working days marked), then Accepted with who took it. From us: Open, Accepted and Done.
+  - Each row shows the request, what it is about (Key result / Initiative / Task · title), from → to and since when. A row opens the key result or initiative side window with its thread.
+  - Actions per row, by the rules in `lib/domain/helpRequests.ts`: Accept, Decline (with a reason), **Offer help** (anyone in the organisation who is not asked and not read-only), **Accept offer** (the asker), **Remind** (the asker or the asking team's lead), Mark done, Withdraw. Every write has Undo; Remind only notifies.
+  - Toolbar: Search · Filter (From us · To us, status, person) · count.
+  - New column `help_requests.offered_by_id` (migration 0048).
+- **Initiative updates** (F19, OKR-AC-66): new table `initiative_updates` (tracked, through `writeWithEvents`).
+  - The initiative side window has an Updates tab (Overview · Tasks · Updates · Discussion): post an update with an optional "Help needed"; the author edits or deletes it (delete asks first; Undo on every write).
+  - Who may post follows F13 (admin, CEO, lead or member of the owning unit, the initiative owner); contributing units join in slice 66.
+  - Updates show in the team feed (team page Overview, this week) and in the weekly digest ("Initiative updates: …", with help needed). The owner and the owning lead are notified.
+- **Follow-up** (w-follow-me, w-follow-all): one box "Tasks and help requests" replaces the old actions-and-asks table.
+  - For me: My tasks · Help requests to me and my teams · Help requests I sent. All: grouped by team.
+  - Header: Period picker · Team picker · New task (primary, on a key result or initiative, with Undo). Toolbar: Search · Filter (Show, status, team) · count · Table / Board · Display (group by).
+- **Company OKRs**: the summary strip shows on every view again, Columns and Map included; the PLAT-AC-44 test compares the strip and title on all five views.
+- **Tests:** unit tests for the new rules (offer, accept offer, remind, which side of a team, post and edit updates, list order and groups, digest lines); `e2e/initiative-updates.spec.ts` (OKR-AC-66), Help wanted tests in `e2e/teams.spec.ts` (OKR-AC-79), a rewritten `e2e/follow-up.spec.ts`, and the PLAT-AC-44 test.
+- **Spec readings** are in `docs/spec-questions.md` (who hears about an update, how offers are stored, who may remind, the Show switch, to us / from us).
+- **Left out:**
+  - The initiative History tab.
+  - The team Overview still shows the old help boxes; slice 68 rebuilds Overview.
+  - Contributing teams in update rights and notifications (slice 66).
