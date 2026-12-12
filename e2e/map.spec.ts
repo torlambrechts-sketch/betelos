@@ -11,6 +11,8 @@ const openMap = async (page: Page) => {
   await page.getByRole("tab", { name: "Map" }).click();
   const map = page.getByRole("application", { name: "Company map" });
   await expect(map).toBeVisible();
+  // PLAT-AC-44: the summary strip sits above the map, so bring the whole canvas into the viewport before dragging.
+  await page.evaluate(() => document.querySelector("[role='application']")?.scrollIntoView({ block: "end" }));
   return map;
 };
 const center = async (page: Page, sel: ReturnType<Page["locator"]>) => { const b = (await sel.boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
