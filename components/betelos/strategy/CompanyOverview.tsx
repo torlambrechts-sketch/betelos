@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { useT } from "../Strings";
 import { useItem } from "../drawer/useItem";
+import { setNewContext } from "../create/selection";
 import { ContentBox } from "../ContentBox";
 import { FilterBar } from "../FilterBar";
 import { ViewSwitch } from "../ViewSwitch";
@@ -81,10 +82,10 @@ export function CompanyOverview({ objectives, krs, work, expected, switcher }: {
                 const pts = against(k.progress, k.expectedPct);
                 const inits = work.initiatives.filter((i) => i.krs.some((x) => x.id === k.id));
                 return <li key={k.id} className="flex flex-col">
-                  <div data-overview-kr={k.title} onClick={() => setSel(k.id)}
+                  <div data-overview-kr={k.title} onClick={() => { setSel(k.id); setNewContext(`kr:${k.id}`); }}
                     className={`flex cursor-pointer items-center gap-3 rounded-control px-3 py-2 ${sel === k.id ? "bg-selected" : "hover:bg-page"}`}>
                     <Chip kind="kr" label={t("show.chip.kr")} />
-                    <button type="button" aria-pressed={sel === k.id} onClick={(e) => { e.stopPropagation(); setSel(k.id); }} className="flex min-w-0 flex-1 cursor-pointer flex-col rounded-control text-left"><span className="truncate text-sm text-fg">{k.title}</span><span className="truncate text-xs text-fg-muted">{[k.owner?.name, k.valueShort ?? k.valueText].filter(Boolean).join(" · ")}</span></button>
+                    <button type="button" aria-pressed={sel === k.id} onClick={(e) => { e.stopPropagation(); setSel(k.id); setNewContext(`kr:${k.id}`); }} className="flex min-w-0 flex-1 cursor-pointer flex-col rounded-control text-left"><span className="truncate text-sm text-fg">{k.title}</span><span className="truncate text-xs text-fg-muted">{[k.owner?.name, k.valueShort ?? k.valueText].filter(Boolean).join(" · ")}</span></button>
                     {pts != null && <span className={`whitespace-nowrap text-xs font-semibold ${pts < 0 ? "text-danger-fg" : "text-fg-2"}`} data-pts={pts}>{t("company.pts", { n: signed(pts) })}</span>}
                     <KrStatus status={k.status} override={k.override} progress={k.progress} />
                     <Button variant="ghost" onClick={(e) => { e.stopPropagation(); open(`kr:${k.id}`); }}>{t("company.quickView")}</Button>

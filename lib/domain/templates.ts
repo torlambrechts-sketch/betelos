@@ -6,6 +6,7 @@ import type { KrFormat, KrDirection, TemplateLevel } from "./enums";
 import type { Actor } from "./permissions";
 import { canCreateObjective, canEditObjective, canEditKr } from "./okrEdit";
 import { canAddTask } from "./tasks";
+import { krHints } from "./quality";
 
 /** "ours" = templates the organisation saved from its own objectives (F17). */
 export const TEMPLATE_FUNCTIONS = ["sales", "product", "engineering", "success", "people", "finance", "operations", "ours"] as const;
@@ -196,3 +197,68 @@ export const templateVisible = (a: Actor, x: { status: string; ownerId: string |
 /** Edit a template: its owner, co-authors and admins; Altely's templates are not edited. Publish or retire: admins (F17). */
 export const canEditTemplate = (a: Actor, x: { source: string; ownerId: string | null; coAuthorIds?: string[] }) => x.source !== "altely" && !a.viewer && !a.commenter && (a.isAdmin || x.ownerId === a.personId || (x.coAuthorIds ?? []).includes(a.personId));
 export const canPublishTemplate = (a: Actor) => a.isAdmin;
+
+/** An item being written in the Guided window (F23): the plan with editable numbers; `suggested` marks an Ask Altely item not yet kept. */
+export type DraftNode = { key: string; level: TemplateLevel; title: string; description: string; format?: KrFormat | null; direction?: KrDirection | null;
+  startValue?: number | null; target?: number | null; suggested?: boolean; children: DraftNode[] };
+export type GuidedCheck = { key: "title" | "outcome" | "count" | "numbers" | "baselines" | "target" | "parent"; ok: boolean; warn?: boolean };
+
+/** The live checks in Guided (F8 rules, AC105): which pass for what has been written so far. `parent` is whether it is linked to what it moves. */
+export function guidedChecks(root: DraftNode, parent: boolean): GuidedCheck[] {
+  const title = root.title.trim().length > 0;
+  if (root.level === "objective") {
+    const krs = root.children.filter((c) => c.level === "kr");
+    return [
+      { key: "outcome", ok: title && !krHints({ title: root.title, target: 1 }).includes("task") },
+      { key: "count", ok: krs.length >= 2 && krs.length <= 5 },
+      { key: "numbers", ok: krs.length > 0 && krs.every((k) => k.target != null && Number.isFinite(k.target)) },
+      { key: "baselines", ok: krs.length > 0 && krs.every((k) => k.startValue != null), warn: true },
+    ];
+  }
+  if (root.level === "kr") return [
+    { key: "title", ok: title && !krHints({ title: root.title, target: 1 }).includes("task") },
+    { key: "target", ok: krHints({ title: "x", startValue: root.startValue ?? null, target: root.target ?? null, direction: root.direction ?? "increase" }).length === 0 },
+    { key: "baselines", ok: root.startValue != null, warn: true },
+    { key: "parent", ok: parent },
+  ];
+  return [{ key: "title", ok: title }, { key: "parent", ok: parent, warn: root.level === "initiative" }];
+}
+
+/** A Guided draft from a template's plan (Use template, AC108): owners, baselines and dates blank. */
+export const draftFromPlan = (p: PlanNode): DraftNode => ({ key: p.key, level: p.level, title: p.title, description: p.description, format: p.format ?? null, direction: p.direction ?? null,
+  startValue: null, target: p.target ?? null, children: p.children.map(draftFromPlan) });
+
+/** Per item id, the reason a child level is blocked (null = allowed); for the company, objectives and initiatives (AC104). */
+export type CreateRightsT = { root: { unitId: string | null; objective: string | null; initiative: string | null }; items: Record<string, Partial<Record<TemplateLevel, string | null>>> };
+export type MenuItem = { level: TemplateLevel; id: string; title: string; parent?: { kind: TemplateLevel; id: string } | null };
+export type LevelChoice = { level: TemplateLevel; block: string | null; parent: { kind: TemplateLevel; id: string } | null; where: { kind: "company" } | { kind: "under"; title: string } | { kind: "pick" } };
+const KEY: Record<TemplateLevel, string> = { objective: "obj", kr: "kr", initiative: "init", task: "task" };
+export const itemKey = (kind: TemplateLevel, id: string) => `${KEY[kind]}:${id}`;
+
+/** The four levels in the New menu (AC102–AC104) for the selected item: where each goes, and why it is greyed. Without a parent in
+ *  context a level that needs one asks for it in the window (`pick`), if the person may add it under any item on the page. */
+export function levelChoices(rights: CreateRightsT, items: Record<string, MenuItem>, sel: string | null): { start: TemplateLevel; levels: LevelChoice[] } {
+  const s = sel ? items[sel] ?? null : null;
+  const ctx = contextDefault(s ? { kind: s.level, id: s.id, parent: s.parent ?? null } : null);
+  const title = (kind: TemplateLevel, id: string) => items[itemKey(kind, id)]?.title ?? "";
+  // The nearest item of a kind in the selection's line: the selected item or its parent (a task's key result or initiative).
+  const near = (kinds: TemplateLevel[]) => { for (const x of [s, s?.parent ? items[itemKey(s.parent.kind, s.parent.id)] : null]) if (x && kinds.includes(x.level)) return { kind: x.level, id: x.id }; return null; };
+  const anyOk = (kinds: TemplateLevel[], level: TemplateLevel) => Object.values(items).some((x) => kinds.includes(x.level) && rights.items[x.id]?.[level] === null);
+  const firstWhy = (kinds: TemplateLevel[], level: TemplateLevel, fallback: string) => Object.values(items).filter((x) => kinds.includes(x.level)).map((x) => rights.items[x.id]?.[level]).find((w) => w) ?? fallback;
+  const under = (p: { kind: TemplateLevel; id: string }) => ({ kind: "under" as const, title: title(p.kind, p.id) });
+  const withParent = (level: TemplateLevel, kinds: TemplateLevel[], need: string): LevelChoice => {
+    const p = near(kinds);
+    if (p) return { level, parent: p, where: under(p), block: rights.items[p.id]?.[level] ?? null };
+    return { level, parent: null, where: { kind: "pick" }, block: anyOk(kinds, level) ? null : firstWhy(kinds, level, need) };
+  };
+  const kr = near(["kr"]);
+  const levels: LevelChoice[] = [
+    { level: "objective", parent: null, where: { kind: "company" }, block: rights.root.objective },
+    withParent("kr", ["objective"], "new.why.needObjective"),
+    kr ? { level: "initiative", parent: kr, where: under(kr), block: rights.items[kr.id]?.initiative ?? null } : { level: "initiative", parent: null, where: { kind: "company" }, block: rights.root.initiative },
+    withParent("task", ctx.level === "task" && s?.parent?.kind === "initiative" ? ["initiative"] : ["initiative", "kr"], "new.why.needParent"),
+  ];
+  // A task under a key result that runs through an initiative: the selected item wins (contextDefault picked its level).
+  const start = levels.find((l) => l.level === ctx.level && !l.block)?.level ?? levels.find((l) => !l.block)?.level ?? ctx.level;
+  return { start, levels };
+}

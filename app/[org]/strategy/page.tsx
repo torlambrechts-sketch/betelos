@@ -1,7 +1,7 @@
 import { levelsOf } from "@/lib/domain/tasks";
 import { pickView, levelsFromLink, displayOf } from "@/lib/domain/companyViews";
 import { initiativeThreads, outlineWork } from "@/lib/db/initiatives";
-import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, CompanyOverview, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, Initiatives, CompanyMap, AlignmentViews, PageViewSwitch, LinkButton, ChangesBox } from "@/components/betelos";
+import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, CompanyOverview, NewButton, PeriodPicker, ClosedNote, PeriodHistory, Initiatives, CompanyMap, AlignmentViews, PageViewSwitch, LinkButton, ChangesBox } from "@/components/betelos";
 import { getPrefs } from "@/lib/db/queries";
 import { initiativesPage } from "@/lib/db/initiatives";
 import { getCtx } from "@/lib/db/context";
@@ -9,6 +9,7 @@ import { pageInfo } from "@/lib/db/views";
 import { foundation, companyOkrs, history, alignmentMatrix, orgChart } from "@/lib/db/strategy";
 import { fill } from "@/lib/domain/format";
 import { changesFor } from "@/lib/db/homeFirst";
+import { newMenuData } from "@/lib/db/templates";
 
 /**
  * Strategy › Foundation: purpose, ambition, pillars with their company objectives, how we work, the strategy period (read-only).
@@ -65,13 +66,15 @@ export default async function Strategy({ params, searchParams }: { params: Promi
     const levels = levelsFromLink(sp.show) ?? levelsOf(prefs["show:strategy.company"], "strategy.company");
     const display = displayOf(prefs["display:strategy.company"], { group: sp.group, sort: sp.sort, fields: sp.fields, expand: sp.expand });
     const o = c.overview;
+    // F23: the New menu's rights, templates and the page's items (AC102–AC104).
+    const create = await newMenuData(ctx, { objectives: c.objectives, krs: c.objectives.flatMap((x) => x.krIds.map((id) => ({ id, title: c.krs.find((k) => k.id === id)?.title ?? "", objectiveId: x.id }))), work });
     const switcher = <PageViewSwitch value={view} fallback="overview" prefKey="view:strategy.company" drop={["start", "path", "mapview", "depth", "colour", "layers"]}
       options={(["overview", "rows", "cards", "columns", "map"] as const).map((v) => ({ value: v, label: t(`company.view.${v}`) }))} />;
     const pillarOf = Object.fromEntries(c.groups.flatMap((g, i) => g.objectives.map((x) => [x.id, { key: g.id, label: g.title, order: i }])));
     // PLAT-AC-44 (spec v29): the summary strip stays on every view, Columns and Map included.
     return (
       <ListPage kicker={c.kicker} title={info.tab?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}
-        actions={<><PeriodPicker period={c.period} /><LinkButton href={`/${org}/reports?tab=review`}>{t("overview.startReview")}</LinkButton><NewObjectiveButton options={c.edit} /></>}
+        actions={<><PeriodPicker period={c.period} /><LinkButton href={`/${org}/reports?tab=review`}>{t("overview.startReview")}</LinkButton><NewButton data={create} options={c.edit} page={info.tab?.label ?? ""} /></>}
         countdown={c.period?.countdown}
         summary={c.objectives.length ? { label: t("overview.company"), items: [
             { value: `${o.progress}%`, label: t("overview.progress"), sub: o.expected != null ? t("overview.expected", { n: o.expected }) : undefined, tone: o.expected == null ? undefined : o.progress >= o.expected ? "ok" : o.progress >= o.expected - 15 ? "risk" : "off" },

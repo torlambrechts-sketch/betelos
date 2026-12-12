@@ -10,6 +10,8 @@ import { PersonAvatar } from "../PersonAvatar";
 import { UnitTag } from "../UnitTag";
 import { EmptyState } from "../EmptyState";
 import { ConfirmDelete, Modal } from "../Modal";
+import { Stepper } from "../Stepper";
+import { TreeChecklist } from "../TreeChecklist";
 import { ViewSwitch } from "../ViewSwitch";
 import { DisplayMenu, DisplaySection, MoreMenu } from "../PageToolbar";
 import { SectionTabs } from "../SectionTabs";
@@ -68,6 +70,9 @@ export function Catalogue() {
   const [view, setView] = useState("table");
   const [txt, setTxt] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [large, setLarge] = useState(false);
+  const [step, setStep] = useState(1);
+  const [ticked, setTicked] = useState(new Set(["o", "k1", "k2", "i1"]));
   const [sideForm, setSideForm] = useState(false);
   const [drawer, setDrawer] = useState<null | "loading" | "empty">(null);
   const status = (s: Status) => <StatusPill status={s} label={t(`dev.status.${s}`)} dot />;
@@ -169,6 +174,7 @@ export function Catalogue() {
           <Button onClick={() => toast({ text: t("dev.toastText"), undo: () => toast({ text: t("dev.undone") }) })}>{t("dev.showToast")}</Button>
           <Button onClick={() => setConfirm(true)}>{t("dev.showConfirm")}</Button>
           <Button onClick={() => setSideForm(true)}>{t("dev.showSideForm")}</Button>
+          <Button onClick={() => setLarge(true)}>{t("dev.showLarge")}</Button>
           <Button onClick={() => setDrawer("loading")}>{t("dev.drawerLoading")}</Button>
           <Button onClick={() => setDrawer("empty")}>{t("dev.drawerEmpty")}</Button>
         </Row>
@@ -177,6 +183,15 @@ export function Catalogue() {
           <Field label={t("dev.text")}><TextInput value={txt} onChange={(e) => setTxt(e.target.value)} /></Field>
           <ViewSwitch radio label={t("form.kr.metric")} options={[{ value: "a", label: "Option A" }, { value: "b", label: "Option B" }]} value={sel} onChange={setSel} />
         </Modal>
+        <Modal size="large" open={large} onOpenChange={setLarge} title={t("tplPick.title")} context={t("tplPick.ctx", { level: t("new.level.objective"), page: t("dev.title") })}
+          footerStart={t("dev.text")} actions={<><Button onClick={() => setLarge(false)}>{t("common.cancel")}</Button><Button variant="primary" onClick={() => setLarge(false)}>{t("tplPick.use")}</Button></>}>
+          <p className="m-0">{t("dev.text")}</p>
+        </Modal>
+        <div className="flex flex-col gap-6 py-2">
+          <Row label="Stepper"><div className="flex-1"><Stepper steps={["Supports", "Outcome", "Key results", "Work", "Review"]} current={step} onStep={setStep} /></div></Row>
+          <Row label="TreeChecklist"><div className="flex-1"><TreeChecklist label={t("tplPick.willCreate")} ticked={ticked} onToggle={(k, on) => setTicked((x) => { const n = new Set(x); if (on) n.add(k); else n.delete(k); return n; })}
+            nodes={[{ key: "o", level: "objective", title: "Grow in DACH", children: [{ key: "k1", level: "kr", title: "Revenue in DACH", meta: "Euro (€)", children: [{ key: "i1", level: "initiative", title: "Open a local sales office", children: [] }] }, { key: "k2", level: "kr", title: "New logos in DACH", children: [] }] }]} /></div></Row>
+        </div>
         <ConfirmDelete open={confirm} onOpenChange={setConfirm} title={t("dev.confirmTitle")} body={t("dev.confirmBody")} onConfirm={() => toast({ text: t("dev.deleted") })} />
         <DetailDrawer open={!!drawer} onClose={() => setDrawer(null)} loading={drawer === "loading"} item={null} />
       </ContentBox>

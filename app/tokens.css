@@ -84,6 +84,8 @@
   /* Expanded side window: the whole content area, 12 px from the rail and the window edge. */
   --size-drawer-wide: calc(100vw - var(--size-rail) - 1.5rem);
   --size-modal: 560px;
+  /* The large modal (F23 From template): two columns, cards and a preview. */
+  --size-modal-lg: 1120px;
   --size-modal-max: calc(100vh - 8rem);
   --size-map: 640px;
   --size-minimap: 200px;

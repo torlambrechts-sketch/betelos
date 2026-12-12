@@ -105,3 +105,50 @@ describe("templates at four levels (F23)", () => {
     expect(r.items.find((i) => i.level === "initiative")!.parentId).toMatch(/:k\d$/);
   });
 });
+
+describe("F23 Guided checks (AC105)", () => {
+  const kr = (title: string, startValue: number | null, target: number | null) => ({ key: title, level: "kr" as const, title, description: "", startValue, target, children: [] });
+  it("an objective passes with 2–5 key results that all have a number; a missing baseline is a warning", async () => {
+    const { guidedChecks } = await import("./templates");
+    const o = { key: "o", level: "objective" as const, title: "Grow in DACH", description: "", children: [kr("Revenue", 1, 4), kr("New logos", null, 12)] };
+    const c = Object.fromEntries(guidedChecks(o, true).map((x) => [x.key, x]));
+    expect(c.outcome!.ok && c.count!.ok && c.numbers!.ok).toBe(true);
+    expect(c.baselines).toEqual({ key: "baselines", ok: false, warn: true });
+    expect(guidedChecks({ ...o, title: "Launch the portal", children: [kr("A", null, null)] }, true).filter((x) => !x.ok).map((x) => x.key)).toEqual(["outcome", "count", "numbers", "baselines"]);
+  });
+  it("a key result needs a target that differs from its baseline and a parent", async () => {
+    const { guidedChecks } = await import("./templates");
+    expect(guidedChecks(kr("Win rate", 18, 18), false).filter((x) => !x.ok).map((x) => x.key)).toEqual(["target", "parent"]);
+  });
+  it("Use template blanks baselines and keeps targets", async () => {
+    const { draftFromPlan } = await import("./templates");
+    expect(draftFromPlan({ key: "k", level: "kr", title: "Revenue in DACH", description: "", target: 4, children: [] })).toMatchObject({ startValue: null, target: 4 });
+  });
+});
+
+describe("F23 New menu levels (AC102–AC104)", () => {
+  const items = {
+    "obj:o": { level: "objective" as const, id: "o", title: "Grow in DACH", parent: null },
+    "kr:k": { level: "kr" as const, id: "k", title: "German revenue", parent: { kind: "objective" as const, id: "o" } },
+  };
+  const rights = { root: { unitId: "u", objective: null, initiative: null }, items: { o: { kr: null }, k: { initiative: null, task: null } } };
+  it("nothing selected starts on Objective under the company; Key result asks where it goes", async () => {
+    const { levelChoices } = await import("./templates");
+    const r = levelChoices(rights, items, null);
+    expect(r.start).toBe("objective");
+    expect(r.levels.find((l) => l.level === "kr")).toMatchObject({ where: { kind: "pick" }, block: null });
+  });
+  it("a selected key result starts on Task under it; an objective on Key result", async () => {
+    const { levelChoices } = await import("./templates");
+    const r = levelChoices(rights, items, "kr:k");
+    expect(r.start).toBe("task");
+    expect(r.levels.find((l) => l.level === "task")).toMatchObject({ parent: { kind: "kr", id: "k" }, where: { kind: "under", title: "German revenue" } });
+    expect(levelChoices(rights, items, "obj:o").start).toBe("kr");
+  });
+  it("a level the person may not create is greyed with the reason, and the menu starts on one they may", async () => {
+    const { levelChoices } = await import("./templates");
+    const r = levelChoices({ root: { unitId: "u", objective: "new.why.objective", initiative: "new.why.initiative" }, items: { o: { kr: "new.why.kr" }, k: { initiative: "new.why.initiative", task: null } } }, items, null);
+    expect(r.levels.map((l) => l.block)).toEqual(["new.why.objective", "new.why.kr", "new.why.initiative", null]);
+    expect(r.start).toBe("task");
+  });
+});

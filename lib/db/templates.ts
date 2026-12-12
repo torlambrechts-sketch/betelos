@@ -7,7 +7,7 @@ import { templates, templateItems, templateUses, objectives, keyResults, initiat
 import type { Ctx } from "./context";
 import { templateUsage } from "@/lib/domain/grading";
 import { worksOnInitiative } from "@/lib/domain/initiatives";
-import { countItems, createBlock, recentTemplates, templateVisible, canEditTemplate, canPublishTemplate, usedFields, unusedFields, type LevelCounts, type TplField, type TplItemRow } from "@/lib/domain/templates";
+import { countItems, createBlock, recentTemplates, templateVisible, canEditTemplate, canPublishTemplate, usedFields, unusedFields, type CreateRightsT, type LevelCounts, type TplField, type TplItemRow } from "@/lib/domain/templates";
 import type { TemplateLevel } from "@/lib/domain/enums";
 
 export type TemplateCard = {
@@ -48,7 +48,7 @@ export async function recentTemplateIds(ctx: Ctx, lib: TemplateCard[]): Promise<
 
 /** What the New menu may create where (AC104): per objective, key result and initiative id the reason a child level is blocked (null =
  *  allowed), and for the company (root unit) the objective and initiative levels. The server checks again on every create. */
-export type CreateRights = { root: { unitId: string | null; objective: string | null; initiative: string | null }; items: Record<string, Partial<Record<TemplateLevel, string | null>>> };
+export type CreateRights = CreateRightsT;
 export async function createRights(ctx: Ctx, ids: { objectives: string[]; krs: string[]; initiatives: string[] }): Promise<CreateRights> {
   const [us, os, ks, is, contrib] = await Promise.all([
     db.select({ id: units.id, parentId: units.parentId }).from(units).where(eq(units.orgId, ctx.org.id)),
@@ -69,4 +69,28 @@ export async function createRights(ctx: Ctx, ids: { objectives: string[]; krs: s
   }
   for (const i of is) items[i.id] = { task: createBlock(a, "task", { kind: "initiative", works: worksOnInitiative(a, i, contrib.filter((c) => c.initiativeId === i.id).map((c) => c.unitId)) }) };
   return { root: { unitId: rootId, objective: rootId ? createBlock(a, "objective", { kind: "unit", unitId: rootId }) : "new.why.objective", initiative: rootId ? createBlock(a, "initiative", { kind: "unit", unitId: rootId }) : "new.why.initiative" }, items };
+}
+
+/** An item the New menu can start from (AC103): its level, title and parent. Keyed like the drawer link (`obj:`, `kr:`, `init:`, `task:`). */
+export type NewItem = { level: TemplateLevel; id: string; title: string; parent?: { kind: TemplateLevel; id: string } | null };
+export type NewMenuData = { rights: CreateRights; library: TemplateCard[]; recent: string[]; items: Record<string, NewItem>; rootName: string; meId: string };
+
+/** Everything the New button needs on a page: what may be created where, the template library, Recent and the page's items. */
+export async function newMenuData(ctx: Ctx, page: { objectives: { id: string; title: string }[]; krs: { id: string; title: string; objectiveId: string }[];
+  work?: { initiatives: { id: string; title: string; krs: { id: string }[]; tasks?: { id: string; title: string }[] }[]; krTasks: { id: string; title: string; keyResultId: string | null }[] } }): Promise<NewMenuData> {
+  const inits = page.work?.initiatives ?? [];
+  const [rights, library, root] = await Promise.all([
+    createRights(ctx, { objectives: page.objectives.map((o) => o.id), krs: page.krs.map((k) => k.id), initiatives: inits.map((i) => i.id) }),
+    templateLibrary(ctx),
+    db.select({ name: units.name }).from(units).where(and(eq(units.orgId, ctx.org.id), isNull(units.parentId))),
+  ]);
+  const items: Record<string, NewItem> = {};
+  for (const o of page.objectives) items[`obj:${o.id}`] = { level: "objective", id: o.id, title: o.title, parent: null };
+  for (const k of page.krs) items[`kr:${k.id}`] = { level: "kr", id: k.id, title: k.title, parent: { kind: "objective", id: k.objectiveId } };
+  for (const i of inits) {
+    items[`init:${i.id}`] = { level: "initiative", id: i.id, title: i.title, parent: i.krs[0] ? { kind: "kr", id: i.krs[0].id } : null };
+    for (const x of i.tasks ?? []) items[`task:${x.id}`] = { level: "task", id: x.id, title: x.title, parent: { kind: "initiative", id: i.id } };
+  }
+  for (const x of page.work?.krTasks ?? []) if (x.keyResultId) items[`task:${x.id}`] = { level: "task", id: x.id, title: x.title, parent: { kind: "kr", id: x.keyResultId } };
+  return { rights, library, recent: await recentTemplateIds(ctx, library), items, rootName: root[0]?.name ?? ctx.org.name, meId: ctx.me.id };
 }

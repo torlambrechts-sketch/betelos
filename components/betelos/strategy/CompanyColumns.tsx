@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
+import { setNewContext } from "../create/selection";
 import { useItem } from "../drawer/useItem";
 import { ColumnBrowser, type BrowserColumn, type BrowserItem } from "../ColumnBrowser";
 import { Select, TextInput } from "../Field";
@@ -111,6 +112,8 @@ export function CompanyColumns({ objectives = [], krs, work, pillars, teams, opt
         if (k.startsWith("task:")) { const x = work.krTasks.find((y) => `task:${y.id}` === k); if (x) open(`kr:${x.keyResultId}`); return; }
         if (kind === "task") { const x = [...work.krTasks, ...work.initiatives.flatMap((y) => y.tasks)].find((y) => y.id === k); if (x) open(x.initiativeId ? `init:${x.initiativeId}` : `kr:${x.keyResultId}`); return; }
         setPath([...path.slice(0, i), k]);
+        // F23 (AC103): New starts under the selected objective, key result or initiative.
+        if (kind === "objective" || kind === "kr" || kind === "initiative") setNewContext(`${kind === "objective" ? "obj" : kind === "initiative" ? "init" : "kr"}:${k}`);
       },
       header: i === 0 ? <label className="flex w-full flex-col gap-1">{t("columns.startView")}
         <Select width="full" aria-label={t("columns.startView")} value={start} onChange={(v) => setStart(v as StartWith)}
