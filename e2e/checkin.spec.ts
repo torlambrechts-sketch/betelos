@@ -10,7 +10,7 @@ test("an owner checks in from the drawer, and Undo takes it back", async ({ page
   await page.goto("/northwind/home?tab=me");
   await page.getByRole("button", { name: /signed in as/i }).click();
   await page.getByRole("menuitem", { name: /Paul W\./ }).click();
-  const due = page.locator("[data-box='home.me.due']");
+  const due = page.locator("[data-box='home.work']");
   await expect(due.getByRole("button", { name: /Hamburg partners signed/ })).toBeVisible();
 
   await due.getByRole("button", { name: /Hamburg partners signed/ }).click();
@@ -38,7 +38,7 @@ test("an owner checks in from the drawer, and Undo takes it back", async ({ page
 
 test("people who neither own nor contribute cannot check in", async ({ page }) => {
   await page.goto("/northwind/home?tab=company");
-  await page.locator("[data-box=home-krs]").getByRole("row", { name: /German revenue/ }).click();
+  await page.locator("[data-box='home.company.krs']").getByRole("row", { name: /German revenue/ }).click();
   const drawer = page.getByRole("complementary", { name: "German revenue" });
   await expect(drawer.getByRole("heading", { name: "German revenue" })).toBeVisible();
   await expect(drawer.getByRole("button", { name: "Check in" })).toHaveCount(0);
@@ -48,7 +48,7 @@ test("an owner skips a week with a reason, and Undo takes it back", async ({ pag
   await page.goto("/northwind/home?tab=me");
   await page.getByRole("button", { name: /signed in as/i }).click();
   await page.getByRole("menuitem", { name: /Paul W\./ }).click();
-  const due = page.locator("[data-box='home.me.due']");
+  const due = page.locator("[data-box='home.work']");
   await due.getByRole("button", { name: /Hamburg partners signed/ }).click();
   const drawer = page.getByRole("complementary", { name: "Hamburg partners signed" });
   await drawer.getByRole("button", { name: "Check in" }).click();
@@ -69,7 +69,7 @@ test("an owner overrides the calculated status with a reason; the chip shows the
   await page.goto("/northwind/home?tab=me");
   await page.getByRole("button", { name: /signed in as/i }).click();
   await page.getByRole("menuitem", { name: /Paul W\./ }).click();
-  await page.locator("[data-box='home.me.due']").getByRole("button", { name: /Hamburg partners signed/ }).click();
+  await page.locator("[data-box='home.work']").getByRole("button", { name: /Hamburg partners signed/ }).click();
   const drawer = page.getByRole("complementary", { name: "Hamburg partners signed" });
   await drawer.getByRole("button", { name: "Check in" }).click();
   const form = drawer.locator("[data-checkin-form]");

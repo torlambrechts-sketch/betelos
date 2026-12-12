@@ -988,3 +988,22 @@ PR #97 rebuilt on main: only its Teams commit was kept. The old 61a commits it c
   - My work on Home › Me arrives with the Home template in slice 68, so OKR-AC-77 is partial (proven on both Work tabs and in Follow-up › For me).
   - Contributing teams' updates do not yet show in the contributing team's own feed (only the owning team's).
   - Hand-over with a note (F19) is not part of this slice.
+
+## 68. Home: action first (2026-12-12)
+- **One template:** `HomePage` (components/betelos/templates) on Home › Company, Home › Me and the team page Overview (Home › My team opens it): PageHeader → PageTabs → Needs you card (Needs us on a team) → three answer tiles → main (two thirds) and side (one third) (OKR-AC-80).
+- **Needs you card** (OKR-AC-81, OKR-AC-82): one cell per kind with its count, the oldest item, who and when, and its own action.
+  - Company and Me: check-ins due (Check in opens the key result), asks for you (Accept, Decline in place), decisions waiting (Review), overdue tasks (Mark done in place, Open My work).
+  - Team: check-ins due (who; Team check-in), asks to us (Accept, Decline, Offer help), blocked tasks (opens the initiative), decisions.
+  - Every action shows a toast with Undo and the count drops without leaving Home. All zero reads "Nothing waits on you this week."
+- **Answer tiles** (OKR-AC-83): Are we on track? (My key results on Me) with the 8-week confidence sparkline and the latest value, What moved?, What needs a look?. The confidence bar chart and the health donut are gone.
+- **Key results box** (OKR-AC-84): OutlineTree grouped by objective with key result, owner, status, progress and last check-in (new `fields` prop); Show (default Objectives · Key results) adds initiatives and tasks.
+- **My work** on Home › Me (OKR-AC-65, completes OKR-AC-57 and OKR-AC-77): my check-ins due, then tasks I own or joined grouped Overdue · Today · This week; tick to complete in place with Undo.
+- **What changed** (OKR-AC-85): history log events, check-ins and comments on the tab's key results, initiatives and tasks since the last visit (new table `home_visits`, migration 0050; the first visit shows 7 days); at most 5 rows; See all opens Strategy › History with a "Changes on …" box.
+- **Help wanted** (OKR-AC-86): Company the oldest 3 open requests with Offer help; team From us and To us with their actions; Me I asked and I help on with status.
+- **Side boxes:** Teams on Company (confidence and status bar; the name opens the team page, OKR-AC-87); Check-ins this week on a team (who has, who has not; Nudge for the lead).
+- **Team Overview** (completes OKR-AC-71): Needs us, tiles, our key results, Who is on what, Initiative updates (including initiatives we contribute to), Health metrics; side Help wanted, What changed, Check-ins this week.
+- **Tests:** unit tests for the visit window, My work groups, the Needs you cells and the 5-row cut (`lib/domain/homeFirst.test.ts`); `e2e/home-first.spec.ts` covers OKR-AC-80 to 87, 65 and 71, with axe.
+- **Left out:**
+  - The "Questions" cell on Me (no addressed questions yet; Decisions waiting stands in).
+  - Check in in the key result row on Me (Check in is in Needs you, My work and the side window).
+  - Home › Company no longer filters key results by status from the old donut.

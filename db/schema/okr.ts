@@ -366,6 +366,16 @@ export const follows = sqliteTable("follows", {
   objectiveId: text("objective_id").notNull().references(() => objectives.id, { onDelete: "cascade" }),
 }, (t) => [uniqueIndex("follows_person_objective").on(t.personId, t.objectiveId)]);
 
+/** Home visits (F21, AC85): when a person last opened a Home tab ("company", "me" or "team:<unit id>"). `seenAt` is the latest open;
+ *  `sinceAt` starts What changed (null = first visit: the last 7 days). Bookkeeping, not tracked in the history log. */
+export const homeVisits = sqliteTable("home_visits", {
+  ...base(),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  tab: text("tab").notNull(),
+  seenAt: integer("seen_at", { mode: "timestamp_ms" }).notNull(),
+  sinceAt: integer("since_at", { mode: "timestamp_ms" }),
+}, (t) => [uniqueIndex("home_visits_person_tab").on(t.personId, t.tab)]);
+
 /** A saved report (F11): a Reports tab with its filters (the query string), private to its owner or shared with the organisation. */
 export const savedReports = sqliteTable("saved_reports", {
   ...base(),

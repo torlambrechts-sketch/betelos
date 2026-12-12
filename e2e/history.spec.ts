@@ -14,7 +14,7 @@ const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString
 test("History tab: changes, check-ins and comments, a type filter, and a new comment with Undo", async ({ page }) => {
   await page.goto("/northwind/home?tab=me");
   await be(page, /Emma B\./);
-  await page.locator("[data-box='home-me-krs']").getByRole("row", { name: /Hamburg partners signed/ }).click();
+  await page.locator("[data-box='home.me.krs']").getByRole("row", { name: /Hamburg partners signed/ }).click();
   const d = page.getByRole("complementary", { name: "Hamburg partners signed" });
   await d.getByRole("tab", { name: "History" }).click();
   const list = d.locator("[data-timeline-list]");

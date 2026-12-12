@@ -67,7 +67,7 @@ export type FeedRow = { id: string; krId: string; krTitle: string; author: P | n
 export type MemberLine = { person: P; title: string; owns: number; contributes: number; due: number; lead: boolean };
 export type UnitLine = { id: string; name: string; lead: P | null; people: P[]; members: number; confidence: number | null; tone: Tone; progress: number; krs: number };
 export type WeekPoint = { label: string; value: number | null };
-export type Tile = { id: string; question: string; answer: string; detail: string; tone: Tone; action?: string; openKr?: string; href?: string };
+export type Tile = { id: string; question: string; answer: string; detail: string; tone: Tone; action?: string; openKr?: string; href?: string; /** F21 (AC83): the 8-week confidence sparkline, oldest first. */ spark?: (number | null)[] };
 export type RosterRow = { person: P; title: string; role: "lead" | "member" | "contributor"; owns: number; with: number; alsoIn: string[] };
 /** A unit seen as a team (Settings › Organization › Teams). */
 export type TeamInfo = { people: P[]; supports: { krId: string; title: string }[]; objectives: number; krs: number; roster: RosterRow[] };

@@ -16,7 +16,7 @@ test("an owner asks to change a committed target with a reason and a date; the a
   await page.goto("/northwind/home?tab=me");
   await be(page, /Emma B\./);
   await page.goto("/northwind/home?tab=me");
-  await page.getByRole("row", { name: /^Partner pipeline Win/ }).click();
+  await page.locator("[data-box='home.me.krs']").getByRole("row", { name: /Partner pipeline/ }).first().click();
   const d = page.getByRole("complementary", { name: "Partner pipeline" });
   await d.getByRole("button", { name: "Edit target" }).click();
   const dialog = page.getByRole("dialog");
@@ -84,7 +84,7 @@ test("change requests beyond the target: an owner asks to move the due date (wai
   await page.goto("/northwind/home?tab=me");
   await be(page, /Emma B\./);
   await page.goto("/northwind/home?tab=me");
-  await page.getByRole("row", { name: /^Partner pipeline Win/ }).click();
+  await page.locator("[data-box='home.me.krs']").getByRole("row", { name: /Partner pipeline/ }).first().click();
   const d = page.getByRole("complementary", { name: "Partner pipeline" });
   await d.getByRole("button", { name: "Edit target" }).click();
   const dialog = page.getByRole("dialog");

@@ -1,20 +1,21 @@
 import { levelsOf } from "@/lib/domain/tasks";
 import { pickView, levelsFromLink, displayOf } from "@/lib/domain/companyViews";
 import { initiativeThreads, outlineWork } from "@/lib/db/initiatives";
-import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, CompanyOverview, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, Initiatives, CompanyMap, AlignmentViews, PageViewSwitch, LinkButton } from "@/components/betelos";
+import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, CompanyOverview, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, Initiatives, CompanyMap, AlignmentViews, PageViewSwitch, LinkButton, ChangesBox } from "@/components/betelos";
 import { getPrefs } from "@/lib/db/queries";
 import { initiativesPage } from "@/lib/db/initiatives";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { foundation, companyOkrs, history, alignmentMatrix, orgChart } from "@/lib/db/strategy";
 import { fill } from "@/lib/domain/format";
+import { changesFor } from "@/lib/db/homeFirst";
 
 /**
  * Strategy › Foundation: purpose, ambition, pillars with their company objectives, how we work, the strategy period (read-only).
  * Strategy › Company OKRs: the top unit's objectives by pillar, with how many team objectives support each (?period=).
  * Strategy › History: how each closed period ended.
  */
-export default async function Strategy({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ tab?: string; period?: string; view?: string; show?: string; group?: string; sort?: string; fields?: string; expand?: string }> }) {
+export default async function Strategy({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ tab?: string; period?: string; view?: string; show?: string; group?: string; sort?: string; fields?: string; expand?: string; changes?: string; since?: string }> }) {
   const { org } = await params;
   const sp = await searchParams;
   const ctx = await getCtx(org);
@@ -22,11 +23,15 @@ export default async function Strategy({ params, searchParams }: { params: Promi
   const company = sp.tab === "company";
   const info = await pageInfo(ctx, "strategy", { tab: company ? "company" : sp.tab === "history" || sp.tab === "alignment" || sp.tab === "initiatives" ? sp.tab : "foundation" });
   if (sp.tab === "history") {
+    // AC85 See all from a Home tab's What changed: the same changes, all of them, above the period history.
+    const since = Number(sp.changes ? sp.since : NaN);
+    const ch = sp.changes && Number.isFinite(since) ? await changesFor(ctx, sp.changes, since) : null;
     const h = await history(ctx);
     const objectives = h.flatMap((p) => p.company);
     const krs = h.flatMap((p) => p.krs);
     return (
       <ListPage kicker={ctx.org.name} title={info.tab?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}>
+        {ch && <ChangesBox boxKey="strategy.changes" title={t("changes.box", { scope: ch.label })} since={t("changes.boxSub", { n: ch.rows.length, when: new Date(since).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) })} rows={ch.rows} />}
         <PeriodHistory periods={h} />
         <KrDrawer krs={krs} />
         <ObjectiveDrawer objectives={objectives} krs={krs} options={{ units: [], krs: [], pillars: [], rootUnitId: null }} />

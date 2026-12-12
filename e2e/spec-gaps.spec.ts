@@ -16,8 +16,8 @@ const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { h
 test("Submit all: a row skipped with a reason, then a row with a status override; Undo (P4)", async ({ page }) => {
   await page.goto("/northwind/home?tab=me");
   await be(page, /Paul W\./);
-  const due = page.locator("[data-box='home.me.due']");
-  const before = await due.getByRole("button").count();
+  const due = page.locator("[data-box='home.work']");
+  const before = await due.locator("[data-my-checkin]").count();
   const row = page.locator("[data-checkin-all] [data-checkin-row]").first();
   // Skip: needs a reason.
   await page.getByRole("button", { name: /Check in on all/ }).click();
@@ -29,9 +29,9 @@ test("Submit all: a row skipped with a reason, then a row with a status override
   await noSeriousA11y(page);
   await page.getByRole("button", { name: "Submit all" }).click();
   await expect(page.getByText(/Check-ins saved: .*, 1 skipped/)).toBeVisible();
-  await expect(due.getByRole("button")).toHaveCount(before - 1);
+  await expect(due.locator("[data-my-checkin]")).toHaveCount(before - 1);
   await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), undo(page, "Check-ins saved")]);
-  await expect(due.getByRole("button")).toHaveCount(before);
+  await expect(due.locator("[data-my-checkin]")).toHaveCount(before);
   // Override: needs a reason.
   await page.getByRole("button", { name: /Check in on all/ }).click();
   await row.getByRole("button", { name: "No change" }).click();
@@ -43,7 +43,7 @@ test("Submit all: a row skipped with a reason, then a row with a status override
   await page.getByRole("button", { name: "Submit all" }).click();
   await expect(page.getByText(/Check-ins saved: 0 updated, 1 no change/)).toBeVisible();
   await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), undo(page, "Check-ins saved")]);
-  await expect(due.getByRole("button")).toHaveCount(before);
+  await expect(due.locator("[data-my-checkin]")).toHaveCount(before);
 });
 
 test("objective summary line, locked baseline, countdown chip and team completion (P7, P8, F1, F6)", async ({ page }) => {
@@ -57,7 +57,7 @@ test("objective summary line, locked baseline, countdown chip and team completio
   await expect(kd.locator("[data-baseline]")).toContainText("locked since the first check-in");
   await page.goto("/northwind/home?tab=team");
   await expect(page.locator("[data-kicker]")).toContainText(/days left|Ended|Grading|lock/);
-  await expect(page.locator("[data-box='home.team.week']")).toContainText(/\d+ of \d+ checked in this week/);
+  await expect(page.locator("[data-box='home.team.checkins']")).toContainText(/\d+ of \d+/);
 });
 
 test("limits and approvals: invalid cap refused, saved, then Undo (P13)", async ({ page }) => {

@@ -52,3 +52,39 @@ Where the spec was unclear or contradicted itself, we built the reading closest 
    - F12: "Contributing team added or removed; initiative update posted; initiative status changed → Contributing team's contact; followers of the initiative".
    - The contact is optional in the form.
    - **Built:** the contact, or the team's lead when no contact is set, for add and remove. Update posts and status changes notify the contacts that are set. Initiatives have no followers (follows are on objectives). This also closes slice 63 question 1.
+
+## Slice 68
+
+1. **"Questions to answer" on Home › Me.**
+   - OKR-AC-81: "Company and Me: check-ins due, asks and help requests to me, decisions waiting or questions, overdue tasks". w-home-me shows a "Question" cell ("Marta O.: split the German target by quarter? · Reply").
+   - There is no question object: discussion comments are not addressed to anyone.
+   - **Built:** the third cell is "Decisions waiting" on both tabs: target change requests and suggestions the viewer decides, oldest first, with Review (opens the key result). Questions can join when comments get an addressee.
+
+2. **Which tasks My work lists.**
+   - OKR-AC-65: "their tasks due this week, owned or collaborating, overdue first". screens.md: "grouped Overdue · Today · This week".
+   - **Built:** open tasks I own or joined, due before the end of the next 7 days, grouped Overdue · Today · This week. Tasks with no due date or due later stay in Follow-up › For me. Done tasks leave the list at once (Undo brings them back).
+
+3. **Whose "Needs you" is on Home › Company.**
+   - screens.md (w-home-company): "Needs you card: check-ins due · asks and help requests for me · decisions waiting · my overdue tasks".
+   - **Built:** the viewer's own items, the same cells as Home › Me. The company view adds nothing per company.
+
+4. **"Since the person last opened that tab" when they reload.**
+   - OKR-AC-85 does not say what a reload or a return a minute later counts as. Taken literally, every refresh after acting would empty the box.
+   - **Built:** `home_visits` keeps per person and tab the last open and the start of What changed. An open more than 30 minutes after the previous one starts a new window; opens within 30 minutes keep the window. The first visit shows the last 7 days.
+
+5. **Health metrics on the team Overview.**
+   - w-team-overview does not list Health metrics; slice 34 put them on the team page (Home › My team).
+   - **Built:** kept as the last box of the main column, so the team still has one place to check them in.
+
+6. **"Every team" in the Teams box (OKR-AC-87).**
+   - **Built:** every unit under the top unit that has key results in the period, in tree order, with confidence and a progress bar; the name opens the team page. Units with no key results are left out (they would show an empty bar).
+
+7. **"Decisions" on a team.**
+   - **Built:** pending target change requests and suggestions on the team's key results, whoever decides them, so the team sees what waits. Review opens the key result.
+
+8. **See all from What changed.**
+   - OKR-AC-85: "See all opening Strategy › History filtered the same way". Strategy › History lists closed periods only.
+   - **Built:** See all opens Strategy › History with `?changes=<tab>&since=<time>`, which shows a "Changes on …" box with every change since that time above the period history.
+
+9. **What "events on the tab's key results, initiatives and tasks" covers.**
+   - **Built:** history log events on those key results, initiatives and tasks, plus check-ins and comments on the key results. Company: the top unit's key results and the initiatives and tasks on them. Team: the team's key results (and the units under it), its initiatives and those it contributes to. Me: key results I own or contribute to, initiatives I own, tasks I own or joined.

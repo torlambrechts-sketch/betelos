@@ -44,6 +44,8 @@ export { ListBox, type ListFilter } from "./templates/ListBox";
 export { DetailDrawer, type DrawerContent, type DrawerField, type DrawerTab } from "./templates/DetailDrawer";
 export { Catalogue } from "./dev/Catalogue";
 export { OverviewPage } from "./templates/OverviewPage";
+export { HomePage } from "./templates/HomePage";
+export { NeedsYouCard, MyWork, ChangesBox, HomeHelp, CheckInsWeek, UpdatesBox } from "./home/HomeFirst";
 // Charts and Home (OKR overview) pieces.
 export { WeekBars, HealthDonut, ConfidenceRing, TrendLine, HeatMap, AccuracyScatter, type DonutSlice } from "./overview/Charts";
 export { ReportTable, ExportButton, PrintButton, ReviewObjectives, AttentionList, ReviewDraftBox, PublishedReviews, type PublishedReview } from "./lists/Reports";

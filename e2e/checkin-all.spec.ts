@@ -15,8 +15,8 @@ const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { h
 test("an owner checks in on all due key results with Submit all, then Undo (AC5)", async ({ page }) => {
   await page.goto("/northwind/home?tab=me");
   await be(page, /Paul W\./);
-  const due = page.locator("[data-box='home.me.due']");
-  const before = await due.getByRole("button").count();
+  const due = page.locator("[data-box='home.work']");
+  const before = await due.locator("[data-my-checkin]").count();
   await page.getByRole("button", { name: /Check in on all/ }).click();
   const f = page.locator("[data-side-form]:has([data-checkin-all])");
   const rows = f.locator("[data-checkin-row]");
@@ -31,15 +31,15 @@ test("an owner checks in on all due key results with Submit all, then Undo (AC5)
   }
   await f.getByRole("button", { name: "Submit all" }).click();
   await expect(page.getByText(`Check-ins saved: 1 updated, ${n - 1} no change`)).toBeVisible();
-  await expect(due.getByRole("button")).toHaveCount(before - n);
+  await expect(due.locator("[data-my-checkin]")).toHaveCount(before - n);
   await undo(page, "Check-ins saved");
-  await expect(due.getByRole("button")).toHaveCount(before);
+  await expect(due.locator("[data-my-checkin]")).toHaveCount(before);
 });
 
 test("a back-dated check-in keeps its effective date and entry time (AC6)", async ({ page }) => {
   await page.goto("/northwind/home?tab=me");
   await be(page, /Paul W\./);
-  await page.locator("[data-box='home.me.due']").getByRole("button", { name: /Hamburg partners signed/ }).click();
+  await page.locator("[data-box='home.work']").getByRole("button", { name: /Hamburg partners signed/ }).click();
   const d = page.getByRole("complementary", { name: "Hamburg partners signed" });
   await d.getByRole("button", { name: "Check in" }).click();
   const form = d.locator("[data-checkin-form]");

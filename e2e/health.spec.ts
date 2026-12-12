@@ -53,7 +53,7 @@ test("team members see the metrics but only owners and leads check in", async ({
   await be(page, /Emma B\./);
   await page.goto("/northwind/home?tab=team");
   await page.getByRole("combobox", { name: "Team" }).selectOption({ label: "Northwind Germany GmbH" });
-  await expect(page.getByRole("heading", { name: "Northwind Germany GmbH", level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Northwind Germany GmbH", level: 1 })).toBeVisible();
   const box = page.locator("[data-box='home.team.health']");
   await expect(box.getByRole("row", { name: /Partner NPS/ })).toContainText("Green at 40 or more");
   await expect(box.getByRole("button", { name: /: Partner NPS/ })).toHaveCount(0);

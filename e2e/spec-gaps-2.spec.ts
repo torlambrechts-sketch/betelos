@@ -158,7 +158,7 @@ test("a lead nudges the people still due this week, with Undo; reports show thei
   await page.goto("/northwind/home?tab=team");
   await be(page, /Marta O\./);
   await page.goto("/northwind/home?tab=team");
-  const box = page.locator("[data-box='home.team.week']");
+  const box = page.locator("[data-box='home.team.checkins']");
   await box.getByRole("button", { name: "Nudge the rest" }).click();
   await expect(page.getByText(/Reminder sent to \d+ (person|people)/)).toBeVisible();
   await noSeriousA11y(page);

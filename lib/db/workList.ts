@@ -19,7 +19,7 @@ type About = { kind: "kr" | "initiative" | "task"; title: string; unitId: string
 
 export type HelpItem = {
   id: string; text: string; about: About; from: P | null; fromUnit: string; to: string; toUnitId: string | null; toPersonId: string | null;
-  status: HelpStatus; helper: string | null; offeredBy: string | null; overdue: boolean; since: string; sinceLabel: string;
+  status: HelpStatus; helper: string | null; helperId: string | null; at: number; offeredBy: string | null; overdue: boolean; since: string; sinceLabel: string;
   canAccept: boolean; canDecline: boolean; canOffer: boolean; canAcceptOffer: boolean; canRemind: boolean; canWithdraw: boolean; canFinish: boolean;
 };
 export type TaskItem = { id: string; title: string; about: About; owner: P | null; ownerId: string | null; dueOn: string | null; dueLabel: string; overdue: boolean; status: TaskStatus };
@@ -38,6 +38,7 @@ async function aboutMap(ctx: Ctx, d: D) {
 }
 
 /** Every help request I can see (withdrawn and declined ones drop out), oldest first. */
+export type { About };
 export async function helpItems(ctx: Ctx, d: D): Promise<HelpItem[]> {
   const [{ m }, rows, ms] = await Promise.all([aboutMap(ctx, d), db.select().from(helpRequests).where(and(eq(helpRequests.orgId, ctx.org.id), ne(helpRequests.status, "withdrawn"), ne(helpRequests.status, "declined"))).orderBy(helpRequests.createdAt), getMemberships(ctx.org.id, ctx.me.id)]);
   const mine = [...new Set([...ms.map((x) => x.unitId), ...ctx.actor.leadOf])];
@@ -49,7 +50,7 @@ export async function helpItems(ctx: Ctx, d: D): Promise<HelpItem[]> {
     return [{
       id: r.id, text: r.text, about, from: d.p(r.fromPersonId), fromUnit: d.unitById.get(about.unitId)?.name ?? "",
       to: r.toUnitId ? d.unitById.get(r.toUnitId)?.name ?? "" : d.p(r.toPersonId)?.name ?? "", toUnitId: r.toUnitId, toPersonId: r.toPersonId,
-      status: r.status, helper: d.p(r.acceptedById)?.name ?? null, offeredBy: d.p(r.offeredById)?.name ?? null, overdue: helpOverdue(r, since, today), since, sinceLabel: dayLabel(since),
+      status: r.status, helper: d.p(r.acceptedById)?.name ?? null, helperId: r.acceptedById, at: r.createdAt.getTime(), offeredBy: d.p(r.offeredById)?.name ?? null, overdue: helpOverdue(r, since, today), since, sinceLabel: dayLabel(since),
       canAccept: canAcceptHelp(ctx.actor, r, mine), canDecline: canDeclineHelp(ctx.actor, r, mine), canOffer: canOfferHelp(ctx.actor, r, mine), canAcceptOffer: canAcceptOffer(ctx.actor, r),
       canRemind: canRemindHelp(ctx.actor, r, about.unitId), canWithdraw: canWithdrawHelp(ctx.actor, r), canFinish: canFinishHelp(ctx.actor, r),
     }];

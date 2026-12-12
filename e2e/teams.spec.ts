@@ -69,20 +69,21 @@ test("OKR-AC-70: Follow on a team page follows all the team's objectives, with U
 
 test("OKR-AC-71: team Overview answers on track, blocked, help wanted and what moved, with who is on what and help both ways (AC71)", async ({ page }) => {
   await openTeam(page, "Northwind Germany GmbH");
-  for (const id of ["on", "blocked", "help", "moved"]) await expect(page.locator(`[data-tile="${id}"]`)).toBeVisible();
-  await expect(page.locator('[data-tile="blocked"]')).toContainText("2 tasks blocked");
-  await expect(page.locator('[data-tile="help"]')).toContainText("2 from us · 0 to us");
+  // F21 (slice 68): on track and what moved are answer tiles; blocked tasks sit in Needs us; help wanted in the side column.
+  for (const id of ["on-track", "moved", "look"]) await expect(page.locator(`[data-tile="${id}"]`)).toBeVisible();
+  await expect(page.locator('[data-needs-cell="blocked"]')).toHaveAttribute("data-count", "2");
+  const help = page.locator("[data-box='home.help']");
+  await expect(help.locator("[data-help-group='From us'] [data-help-line]")).toHaveCount(3);
+  await expect(help.locator("[data-help-group='To us']")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Who is on what" })).toBeVisible();
   await expect(page.locator("[data-helper]").first()).toContainText("helping us");
-  await expect(page.getByRole("heading", { name: "Asks to us" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Asked by us" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Team check-in" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Team check-in" }).first()).toBeVisible();
   await noSeriousA11y(page);
 });
 
 test("OKR-AC-71: Team check-in walks the team's key results with an agenda, blocked tasks on each, and a next step that becomes a task with Undo", async ({ page }) => {
   await openTeam(page, "Northwind Germany GmbH");
-  await page.getByRole("link", { name: "Team check-in" }).click();
+  await page.getByRole("link", { name: "Team check-in" }).first().click();
   await expect(page).toHaveURL(/tab=checkin/);
   await expect(page.getByRole("heading", { name: "Team check-in", level: 1 })).toBeVisible();
   const agenda = page.locator("[data-agenda]");

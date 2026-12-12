@@ -1,8 +1,9 @@
-import { HelpWanted, InitiativeDrawer, TeamCheckInStep, TeamCheckInAgenda, TeamFollowButton, NudgeButton, LinkButton, TeamCheckInButton, OverviewPage, ListPage, UnitPicker, ContentBox, EmptyState, AnswerTile, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, PeriodPicker, ClosedNote, HealthPanel, OutlineTree, TeamsList, TeamWork, TeamMembers, WhoIsOnWhat } from "@/components/betelos";
+import { HelpWanted, InitiativeDrawer, TeamCheckInStep, TeamCheckInAgenda, TeamFollowButton, NudgeButton, LinkButton, TeamCheckInButton, OverviewPage, ListPage, UnitPicker, ContentBox, EmptyState, AnswerTile, KrDrawer, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, HealthPanel, OutlineTree, TeamsList, TeamWork, TeamMembers, WhoIsOnWhat, HomePage, NeedsYouCard, HomeHelp, ChangesBox, CheckInsWeek, UpdatesBox } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { getPrefs } from "@/lib/db/queries";
 import { teamHome } from "@/lib/db/home";
+import { homeFirst } from "@/lib/db/homeFirst";
 import { healthPanel } from "@/lib/db/health";
 import { outline } from "@/lib/db/strategy";
 import { outlineWork } from "@/lib/db/initiatives";
@@ -12,7 +13,6 @@ import { levelsOf } from "@/lib/domain/tasks";
 import { canEditUnit } from "@/lib/domain/permissions";
 import { fill } from "@/lib/domain/format";
 import { isoWeek, weekOf } from "@/lib/domain/okr";
-import type { Tile } from "@/components/betelos";
 
 const TABS = ["overview", "okrs", "work", "help", "members", "checkin"] as const;
 
@@ -64,31 +64,33 @@ export default async function Teams({ params, searchParams }: { params: Promise<
   }
 
   if (tab === "overview") {
-    const tl = p.tiles;
-    const tiles: Tile[] = [
-      { id: "on", question: t("team.tile.onTrack"), answer: tl.onTrack ? t("team.tile.onTrackA", { on: tl.onTrack.on, all: tl.onTrack.all }) : t("team.tile.onTrackNone"), detail: t("team.tile.onTrackD", { team: p.unit.name }), tone: !tl.onTrack ? "ns" : tl.onTrack.on * 2 >= tl.onTrack.all ? "on" : "risk", href: q("okrs") },
-      { id: "blocked", question: t("team.tile.blocked"), answer: tl.blocked.length === 0 ? t("team.tile.blockedNone") : tl.blocked.length === 1 ? t("team.tile.blocked1") : t("team.tile.blockedA", { n: tl.blocked.length }), detail: tl.blocked.slice(0, 2).map((x) => x.title).join(" · "), tone: tl.blocked.length ? "off" : "on", href: q("work") },
-      { id: "help", question: t("team.tile.help"), answer: t("team.tile.helpA", { n: tl.helpFrom + tl.helpTo }), detail: t("team.tile.helpD", { from: tl.helpFrom, to: tl.helpTo }), tone: tl.helpTo ? "risk" : "ns", href: q("help") },
-      { id: "moved", question: t("team.tile.moved"), answer: t("team.tile.movedA", { n: tl.moved }), detail: t("team.tile.movedD"), tone: tl.moved ? "on" : "ns", href: q("work") },
-    ];
+    // Team page · Overview (w-team-overview, AC71) on the Home template (F21, AC80): Needs us, three answer tiles, our key results,
+    // who is on what and initiative updates; side: help wanted from and to us, what changed, check-ins this week.
+    const [h, prefs] = await Promise.all([homeFirst(ctx, "team", { periodId: sp.period, teamId: p.unit.id }), getPrefs(ctx)]);
+    const boxKey = "home.team.krs";
+    const inits = [...h.work.initiatives, ...h.drawers.initiatives.filter((i) => !h.work.initiatives.some((x) => x.id === i.id))];
     return (
-      <OverviewPage {...shell}
+      <HomePage {...shell}
         actions={<>{head}<LinkButton href={`/${org}/execution?tab=session&team=${d.unit.id}`}>{t("session.open")}</LinkButton><NewObjectiveButton options={d.edit} defaultUnitId={d.unit.id} /></>}
-        header={<><ClosedNote period={d.period} /><TeamHeader unit={d.unit} people={d.members.map((m) => m.person)} /></>}
-        tiles={tiles.map((x) => <AnswerTile key={x.id} tile={x} />)}
+        needs={<><ClosedNote period={d.period} /><NeedsYouCard cells={h.needs} team since={h.sinceLabel} /></>}
+        tiles={h.tiles.map((x) => <AnswerTile key={x.id} tile={x} />)}
         main={<>
-          <TeamTree objectives={d.objectives} krs={d.krs} teamKrIds={d.teamKrIds} members={d.members} view={sp.view === "members" ? "members" : "okrs"} />
+          {h.objectives.length
+            ? <OutlineTree objectives={h.objectives} krs={h.krs} boxKey={boxKey} title={t("home.krs.team")} levels={levelsOf(prefs[`show:${boxKey}`], "home")} showPage="home" work={h.work} fields={["people", "status", "progress", "last"]} />
+            : <ContentBox boxKey={boxKey} title={t("home.krs.team")}><EmptyState title={t("home.team.noOkrs")} /></ContentBox>}
           <WhoIsOnWhat members={p.members} helpers={p.helpers} />
-          <AsksToUs title={t("team.help.to")} asks={d.asks} />
-          <AsksToUs boxKey="teams.help.from" title={t("team.help.from")} asks={p.asksFrom} empty={t("team.help.fromNone")} />
+          <UpdatesBox rows={h.updates} />
           <HealthPanel {...await healthPanel(ctx, d.unit.id)} />
-          <ContentBox boxKey="home.team.week" title={t("home.team.week")} actions={d.canNudge ? <NudgeButton unitId={d.unit.id} /> : undefined} sub={[d.completion.total ? t("home.team.completion", { done: d.completion.done, total: d.completion.total }) : "", d.feedTotal > d.feed.length ? t("home.team.latest", { n: d.feed.length, all: d.feedTotal }) : ""].filter(Boolean).join(" · ")}>
-            {d.feed.length ? <div className="grid grid-cols-2 gap-x-6">{d.feed.map((f) => <FeedItem key={f.id} item={f} />)}</div> : <EmptyState title={t("home.team.noFeed")} />}
-          </ContentBox>
+        </>}
+        side={<>
+          <HomeHelp help={h.help} />
+          <ChangesBox rows={h.changes} since={h.sinceLabel} seeAll={h.seeAll} />
+          <CheckInsWeek lines={h.checkIns} nudge={d.canNudge ? <NudgeButton unitId={d.unit.id} /> : undefined} />
         </>}>
-        <KrDrawer krs={d.krs} />
+        <KrDrawer krs={[...d.krs, ...h.drawers.krs.filter((k) => !d.krs.some((x) => x.id === k.id))]} />
         <ObjectiveDrawer objectives={d.objectives} krs={d.krs} options={d.edit} />
-      </OverviewPage>
+        <InitiativeDrawer rows={inits} threads={{ ...h.work.threads, ...h.drawers.threads }} />
+      </HomePage>
     );
   }
 

@@ -45,7 +45,7 @@ test("Inbox settings: mute a trigger, asks stay on; Undo restores", async ({ pag
 test("a confidence drop of 3+ points tells the team lead", async ({ page }) => {
   await page.goto("/northwind/home?tab=me");
   await be(page, /Emma B\./);
-  await page.locator("[data-box='home-me-krs']").getByRole("row", { name: /Partner pipeline/ }).click();
+  await page.locator("[data-box='home.me.krs']").getByRole("row", { name: /Partner pipeline/ }).click();
   const d = page.getByRole("complementary", { name: "Partner pipeline" });
   await d.getByRole("button", { name: /check-in|Check in/ }).click();
   const f = d.locator("[data-checkin-form]");
