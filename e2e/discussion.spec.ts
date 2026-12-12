@@ -13,7 +13,7 @@ async function be(page: Page, who: RegExp) {
 async function hamburg(page: Page, who: RegExp) {
   await page.goto("/northwind/home?tab=me");
   await be(page, who);
-  await page.locator("[data-box='home-me-krs']").getByRole("row", { name: /Hamburg partners signed/ }).click();
+  await page.locator("[data-box='home.me.krs']").getByRole("row", { name: /Hamburg partners signed/ }).click();
   return page.getByRole("complementary", { name: "Hamburg partners signed" });
 }
 

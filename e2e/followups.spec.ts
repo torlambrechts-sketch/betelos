@@ -19,7 +19,7 @@ test("the Outline shows follow-up counts", async ({ page }) => {
 test("the KR owner asks another team for help, and Undo takes it back", async ({ page }) => {
   await page.goto("/northwind/home?tab=me");
   await be(page, /Paul W\./);
-  await page.locator("[data-box='home.me.due']").getByRole("button", { name: /Hamburg partners signed/ }).click();
+  await page.locator("[data-box='home.work']").getByRole("button", { name: /Hamburg partners signed/ }).click();
   const drawer = page.getByRole("complementary", { name: "Hamburg partners signed" });
   await drawerTab(drawer, "work");
   const section = drawer.locator("[data-followups]");
@@ -43,8 +43,8 @@ test("the asked team accepts an ask from My team, and the owner ticks an action 
   await page.goto("/northwind/home?tab=team");
   await be(page, /Samuel O\./);
   await page.goto("/northwind/home?tab=team&team=u3");
-  const box = page.locator("[data-box='home.team.asks']");
-  const ask = box.locator("[data-follow='MDR partner offer we can show HanseNet']");
+  const box = page.locator("[data-box='home.help']");
+  const ask = box.locator("[data-help-line='MDR partner offer we can show HanseNet']");
   await expect(ask).toBeVisible();
   await noSeriousA11y(page);
   await ask.getByRole("button", { name: "Accept" }).click();
@@ -58,7 +58,7 @@ test("the asked team accepts an ask from My team, and the owner ticks an action 
 
   await page.goto("/northwind/home?tab=me");
   await be(page, /Paul W\./);
-  await page.locator("[data-box='home.me.due']").getByRole("button", { name: /Hamburg partners signed/ }).click();
+  await page.locator("[data-box='home.work']").getByRole("button", { name: /Hamburg partners signed/ }).click();
   const drawer = page.getByRole("complementary", { name: "Hamburg partners signed" });
   await drawerTab(drawer, "work");
   await drawer.getByRole("checkbox", { name: "Mark done: Send HanseNet the signed MDR plan" }).click();

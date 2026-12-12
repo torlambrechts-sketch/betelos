@@ -124,7 +124,7 @@ test("people who don't lead the team or own the objective can't edit it; a key r
 test("the start value is locked once a key result has check-ins", async ({ page }) => {
   await page.goto("/northwind/home?tab=me");
   await be(page, /Paul W\./);
-  await page.locator("[data-box='home.me.due']").getByRole("button", { name: /Hamburg partners signed/ }).click();
+  await page.locator("[data-box='home.work']").getByRole("button", { name: /Hamburg partners signed/ }).click();
   const kd = page.getByRole("complementary", { name: "Hamburg partners signed" });
   await drawerMore(kd);
   await kd.getByRole("button", { name: "Edit", exact: true }).click();

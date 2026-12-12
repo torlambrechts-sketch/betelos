@@ -8,7 +8,7 @@ async function noSeriousA11y(page: Page) {
 
 test("team check-in steps through the team's key results, missing ones first; Previous and Next move; Check in opens one (F6, w-team-checkin)", async ({ page }) => {
   await page.goto("/northwind/home?tab=team");
-  await page.getByRole("link", { name: "Team check-in" }).click();
+  await page.getByRole("link", { name: "Team check-in" }).first().click();
   await expect(page.locator("[data-step]")).toContainText(/^1 of \d+$/);
   await noSeriousA11y(page);
   const first = await page.locator("[data-team-checkin]").getAttribute("data-team-checkin");
